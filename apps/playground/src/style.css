@@ -10,8 +10,7 @@
   --latin: "Instrument Sans";
 
   --bg: #f6f1e7;
-  --glow-top: rgba(200, 16, 46, 0.1);
-  --glow-bottom: rgba(29, 58, 138, 0.16);
+  --glow: rgba(29, 58, 138, 0.31);
   --bar-bg: transparent;
   --bar-line: transparent;
   --ink: #1b1f3b;
@@ -85,8 +84,7 @@
   --latin: "Space Grotesk";
 
   --bg: #080c1a;
-  --glow-top: rgba(224, 33, 59, 0.12);
-  --glow-bottom: rgba(91, 140, 255, 0.24);
+  --glow: rgba(91, 140, 255, 0.31);
   --bar-bg: transparent;
   --bar-line: transparent;
   --ink: #e8ecf8;
@@ -158,11 +156,12 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body {
-  /* Soft glows fading into the page, as in the GBV screening tool. */
+  /* The GBV screening tool's glowBottom: the primary colour at 31% along the
+     whole bottom edge, holding its strength low down and fading up the page. */
   background:
-    radial-gradient(ellipse 70% 55% at 50% 115%, var(--glow-bottom), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 12% -8%, var(--glow-top), transparent 70%),
+    radial-gradient(ellipse 140% 95% at 50% 100%, var(--glow) 0%, var(--glow) 30%, transparent 100%),
     var(--bg);
+  background-attachment: fixed;
   color: var(--ink);
   font: 16px/1.5 var(--latin), "Mukta", system-ui, sans-serif;
 }
