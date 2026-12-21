@@ -1,0 +1,14 @@
+{
+  "name": "nepali-keyboard-layouts-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @shreedhar/nepali-keyboard-layouts && npm run build -w playground",
+    "test": "npm test -w @shreedhar/nepali-keyboard-layouts",
+    "typecheck": "npm run typecheck --workspaces",
+    "dev": "npm run dev -w playground"
+  }
+}

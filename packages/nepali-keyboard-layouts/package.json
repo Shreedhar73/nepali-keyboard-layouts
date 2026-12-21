@@ -1,0 +1,65 @@
+{
+  "name": "@shreedhar/nepali-keyboard-layouts",
+  "version": "0.1.0",
+  "description": "Type Unicode Nepali with Romanized, Traditional or real Preeti keystrokes (ikar before the letter, reph after, half forms on Shift). Pure engine plus a DOM helper that works with React-controlled inputs.",
+  "keywords": [
+    "nepali",
+    "nepal",
+    "devanagari",
+    "preeti",
+    "unicode",
+    "keyboard",
+    "keyboard-layout",
+    "transliteration",
+    "romanized",
+    "traditional",
+    "typing"
+  ],
+  "license": "MIT",
+  "author": "Shreedhar Pandeya",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shreedhar73/nepali-keyboard-layouts.git",
+    "directory": "packages/nepali-keyboard-layouts"
+  },
+  "bugs": {
+    "url": "https://github.com/Shreedhar73/nepali-keyboard-layouts/issues"
+  },
+  "homepage": "https://github.com/Shreedhar73/nepali-keyboard-layouts#readme",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types test/*.test.ts",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2"
+  }
+}
