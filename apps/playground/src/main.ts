@@ -19,10 +19,10 @@ import { SAMPLES } from "./samples.ts";
 type Mode = LayoutId | "english";
 
 const MODES: ReadonlyArray<{ id: Mode; name: string; hint: string }> = [
-  { id: "romanized", name: "Romanized", hint: "phonetic — k → क, ka → का" },
-  { id: "traditional", name: "Traditional", hint: "Unicode order — s then l → कि" },
-  { id: "preeti", name: "Preeti", hint: "Preeti order — l then s → कि, s d { → कर्म" },
-  { id: "english", name: "English", hint: "keys pass through" },
+  { id: "romanized", name: "Romanized", hint: "Phonetic: k → क, ka → का." },
+  { id: "traditional", name: "Traditional", hint: "Letter first: s then l → कि." },
+  { id: "preeti", name: "Preeti", hint: "Preeti order: l then s → कि, s d { → कर्म." },
+  { id: "english", name: "English", hint: "Keys type as printed." },
 ];
 
 const STORAGE_KEY = "nkl-playground";
@@ -51,63 +51,70 @@ const layout = (): LayoutId | null => (state.mode === "english" ? null : state.m
 const options = (): TypingOptions => ({ digits: state.asciiDigits ? "ascii" : "devanagari" });
 
 document.querySelector("#app")!.innerHTML = `
-  <header class="top">
-    <div>
-      <h1>नेपाली किबोर्ड</h1>
-      <p class="lede">Romanized, Traditional and <strong>real Preeti</strong> typing that produces Unicode.
-        <span class="muted">Ctrl+Space cycles the layout.</span></p>
-    </div>
+  <header class="bar">
+    <h1 tabindex="-1">आखर <span>Nepali keyboard</span></h1>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="practice">अभ्यास<small>Practice</small></button>
+      <button role="tab" data-tab="write">लेखन<small>Write</small></button>
+      <button role="tab" data-tab="convert">प्रीति → युनिकोड<small>Convert</small></button>
+    </nav>
   </header>
 
-  <section class="controls" aria-label="Layout">
-    <div class="segmented" role="radiogroup" id="modes"></div>
-    <label class="toggle"><input type="checkbox" id="ascii" /> ASCII digits (0–9)</label>
-  </section>
-  <p class="mode-hint" id="mode-hint"></p>
+  <main class="paper">
+    <section class="panel" data-panel="practice">
+      <p class="target" id="target" aria-live="polite"></p>
+      <textarea id="practice-input" rows="1" placeholder="यहाँ टाइप गर्नुहोस्" spellcheck="false" autocomplete="off" aria-label="Type the sentence above"></textarea>
+      <div class="foot">
+        <dl class="stats">
+          <div><dt>WPM</dt><dd id="wpm">0</dd></div>
+          <div><dt>Accuracy</dt><dd><span id="accuracy">100</span>%</dd></div>
+          <div><dt>Done</dt><dd><span id="progress">0</span>%</dd></div>
+        </dl>
+        <div class="actions">
+          <button type="button" id="restart" class="quiet">Restart</button>
+          <button type="button" id="next" class="go">Next sentence</button>
+        </div>
+      </div>
+    </section>
 
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="practice">अभ्यास · Practice</button>
-    <button role="tab" data-tab="write">स्वतन्त्र लेखन · Free write</button>
-    <button role="tab" data-tab="convert">Preeti → Unicode</button>
-  </nav>
+    <section class="panel" data-panel="write" hidden>
+      <textarea id="write-input" rows="5" placeholder="जे मन लाग्छ लेख्नुहोस्…" spellcheck="false" aria-label="Free writing"></textarea>
+      <div class="foot">
+        <dl class="stats">
+          <div><dt>Characters</dt><dd id="chars">0</dd></div>
+          <div><dt>Words</dt><dd id="words">0</dd></div>
+        </dl>
+        <div class="actions">
+          <button type="button" id="clear" class="quiet">Clear</button>
+          <button type="button" id="copy" class="go">Copy text</button>
+        </div>
+      </div>
+    </section>
 
-  <section class="panel" data-panel="practice">
-    <div class="target" id="target" aria-live="polite"></div>
-    <textarea id="practice-input" rows="2" placeholder="माथिको वाक्य यहाँ टाइप गर्नुहोस्…" spellcheck="false" autocomplete="off"></textarea>
-    <div class="stats">
-      <span><b id="wpm">0</b> WPM</span>
-      <span><b id="accuracy">100</b>% accuracy</span>
-      <span><b id="progress">0</b>% done</span>
-      <span class="spacer"></span>
-      <button type="button" id="restart" class="ghost">Restart</button>
-      <button type="button" id="next" class="primary">Next sentence →</button>
+    <section class="panel convert" data-panel="convert" hidden>
+      <div>
+        <label for="convert-input">Old Preeti text, as it pastes from a Word file</label>
+        <textarea id="convert-input" rows="4" spellcheck="false" placeholder="g]kfn ;'Gb/ b]z xf] ."></textarea>
+      </div>
+      <div>
+        <label for="convert-output">Unicode</label>
+        <textarea id="convert-output" rows="4" readonly></textarea>
+      </div>
+      <div class="foot"><span></span><div class="actions"><button type="button" id="copy-converted" class="go">Copy Unicode</button></div></div>
+    </section>
+  </main>
+
+  <section class="desk" aria-label="Keyboard">
+    <div class="deck">
+      <div class="switches">
+        <div class="modes" role="radiogroup" aria-label="Layout" id="modes"></div>
+        <label class="digits"><input type="checkbox" id="ascii" /> ASCII digits</label>
+      </div>
+      <p class="hint"><span id="mode-hint"></span><span class="kbd">Ctrl + Space</span> switches layout</p>
+      <div id="keyboard"></div>
     </div>
+    <p class="note">Output is always Unicode. Preeti keys <code>\`</code> <code>&lt;</code> <code>&gt;</code> still need checking by a Preeti typist.</p>
   </section>
-
-  <section class="panel" data-panel="write" hidden>
-    <textarea id="write-input" rows="7" placeholder="जे मन लाग्छ लेख्नुहोस्…" spellcheck="false"></textarea>
-    <div class="stats">
-      <span><b id="chars">0</b> characters</span>
-      <span><b id="words">0</b> words</span>
-      <span class="spacer"></span>
-      <button type="button" id="clear" class="ghost">Clear</button>
-      <button type="button" id="copy" class="primary">Copy</button>
-    </div>
-  </section>
-
-  <section class="panel" data-panel="convert" hidden>
-    <label class="field-label" for="convert-input">Legacy Preeti text (as ASCII, e.g. pasted from an old Word file)</label>
-    <textarea id="convert-input" rows="4" spellcheck="false" placeholder="g]kfn ;'Gb/ b]z xf]."></textarea>
-    <label class="field-label" for="convert-output">Unicode</label>
-    <textarea id="convert-output" rows="4" readonly></textarea>
-    <div class="stats"><span class="spacer"></span><button type="button" id="copy-converted" class="primary">Copy</button></div>
-  </section>
-
-  <section id="keyboard" aria-label="On-screen keyboard"></section>
-
-  <footer class="muted">
-    <code>@shreedhar/nepali-keyboard-layouts</code> · Preeti keys marked “verify” in the source still need confirming by a Preeti typist.
-  </footer>
 `;
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;

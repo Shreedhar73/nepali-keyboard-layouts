@@ -119,14 +119,19 @@ export function createKeyboard(root: HTMLElement, handlers: KeyboardHandlers): K
         const active = shifted ? def[2] : def[1];
         const other = shifted ? def[1] : def[2];
         const special = layout === "preeti" ? PREETI_SPECIAL_KEYS[active] : undefined;
-        button.innerHTML = "";
-        const main = document.createElement("span");
-        main.className = "kb-main";
-        main.textContent = label(active);
-        const sub = document.createElement("span");
-        sub.className = "kb-sub";
-        sub.textContent = `${active}${layout ? ` · ${label(other)}` : ""}`;
-        button.append(main, sub);
+        const legend = (cls: string, text: string) => {
+          const el = document.createElement("span");
+          el.className = cls;
+          el.textContent = text;
+          return el;
+        };
+        const typed = label(active);
+        button.replaceChildren(
+          legend("cap-key", active),
+          legend("cap-main", typed),
+          legend("cap-alt", layout ? label(other) : ""),
+        );
+        button.classList.toggle("is-latin", typed === active);
         button.classList.toggle("is-special-key", Boolean(special));
         button.title = special ?? `${active} → ${label(active)}`;
       }
