@@ -87,14 +87,15 @@ const SUN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke=
 const MOON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="i-moon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>`;
 
 document.querySelector("#app")!.innerHTML = `
-  <h1 class="sr-only">आकार · Nepali keyboard</h1>
   <header class="toolbar">
+    <h1 class="sr-only">आकार · Nepali keyboard</h1>
     <nav class="tabs" role="tablist" aria-label="Screens">
-      <button role="tab" data-tab="practice">अभ्यास<span class="en"> · Practice</span></button>
-      <button role="tab" data-tab="write">लेखन<span class="en"> · Write</span></button>
+      <button role="tab" data-tab="practice">अभ्यास</button>
+      <button role="tab" data-tab="write">लेखन</button>
     </nav>
     <div class="tools">
-      <div class="modes" role="radiogroup" aria-label="Keyboard layout" id="modes"></div>
+      <span class="modes-label" id="modes-label">किबोर्ड</span>
+      <div class="modes" role="radiogroup" aria-labelledby="modes-label" id="modes"></div>
       <button type="button" id="theme" class="theme">${SUN}${MOON}</button>
     </div>
   </header>
@@ -104,14 +105,16 @@ document.querySelector("#app")!.innerHTML = `
     <section class="panel practice" data-panel="practice">
       <div class="lesson" id="lesson">
         <div class="lesson-head">
-          <button type="button" class="chip" id="shuffle" title="Another sentence" aria-label="Another sentence"><span>वाक्य <span id="lesson-no">१</span>/<span id="lesson-of"></span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 14 4 4-4 4"></path><path d="m18 2 4 4-4 4"></path><path d="M2 18h2a4 4 0 0 0 3.3-1.7l5.4-7.6A4 4 0 0 1 16 7h6"></path><path d="M2 6h2a4 4 0 0 1 3.6 2.2"></path><path d="M22 18h-6a4 4 0 0 1-3.3-1.8l-.4-.5"></path></svg></button>
           <dl class="stats">
             <div><dt>गति</dt><dd class="speed"><span id="wpm">0</span> wpm</dd></div>
             <div><dt>शुद्धता</dt><dd class="acc"><span id="accuracy">100</span>%</dd></div>
             <div><dt>समय</dt><dd id="time">00:00</dd></div>
           </dl>
         </div>
-        <p class="target" id="target"></p>
+        <div class="target-row">
+          <p class="target" id="target"></p>
+          <button type="button" class="chip" id="shuffle" title="Another sentence" aria-label="Another sentence"><span>वाक्य <span id="lesson-no">१</span>/<span id="lesson-of"></span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 14 4 4-4 4"></path><path d="m18 2 4 4-4 4"></path><path d="M2 18h2a4 4 0 0 0 3.3-1.7l5.4-7.6A4 4 0 0 1 16 7h6"></path><path d="M2 6h2a4 4 0 0 1 3.6 2.2"></path><path d="M22 18h-6a4 4 0 0 1-3.3-1.8l-.4-.5"></path></svg></button>
+        </div>
         <div class="typed-wrap">
           <div class="typed" id="typed" aria-hidden="true"></div>
           <textarea id="practice-input" class="type-in" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Type the sentence above"></textarea>

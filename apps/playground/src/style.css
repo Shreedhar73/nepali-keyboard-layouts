@@ -158,34 +158,37 @@ button, input, textarea { font: inherit; color: inherit; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* One slim row of controls; no app bar. */
+/* Header: logo, screens, layouts. Plain text, no lines; the active item is underlined. */
 .toolbar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 8px 20px; padding: 12px clamp(16px, 4vw, 56px) 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px clamp(16px, 3vw, 40px);
+  padding: 10px clamp(16px, 4vw, 56px) 0;
 }
-.tabs { display: flex; gap: 2px; font-size: 14px; font-weight: 500; }
+.tabs { display: flex; align-items: center; }
+.tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.modes-label { margin-right: 6px; font: 500 15px "Mukta", sans-serif; color: var(--untyped); }
 .tabs button {
-  position: relative; border: 0; background: transparent; color: var(--muted); cursor: pointer;
-  padding: 6px 12px; min-height: 40px; font-family: var(--latin), "Mukta", sans-serif;
+  position: relative; border: 0; background: transparent; cursor: pointer; color: var(--muted);
+  padding: 8px 10px; min-height: 40px;
 }
+.tabs button { font: 400 15px "Mukta", sans-serif; }
 .tabs button:hover { color: var(--ink); }
 .tabs button.is-on { color: var(--ink); }
 .tabs button.is-on::after {
-  content: ""; position: absolute; left: 50%; bottom: 3px; width: 5px; height: 5px; margin-left: -2.5px;
-  border-radius: 50%; background: var(--crimson);
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--crimson);
 }
-
-.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.modes { display: flex; flex-wrap: wrap; padding: 4px; border-radius: 999px; background: var(--pill); font-size: 13px; font-weight: 600; }
+/* Layout switcher: the segmented pill. */
+.modes { display: flex; padding: 4px; border-radius: 999px; background: var(--pill); font-size: 13px; font-weight: 600; }
 .modes button {
-  border: 0; padding: 6px 12px; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; min-height: 32px;
+  border: 0; padding: 6px 12px; min-height: 32px; border-radius: 999px; background: transparent;
+  color: var(--muted); cursor: pointer; font: inherit; font-family: var(--latin), sans-serif;
 }
+.modes button:hover { color: var(--ink); }
 .modes button.is-on { background: var(--pill-on); color: var(--pill-on-ink); box-shadow: 0 1px 2px rgba(27, 31, 59, 0.15); }
 .theme {
-  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--card);
-  color: var(--ink); display: grid; place-items: center; cursor: pointer;
+  width: 44px; height: 44px; margin-left: 10px; border: 0; background: transparent; color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; border-radius: 50%;
 }
-.theme:hover { border-color: var(--crimson); }
+.theme:hover { color: var(--crimson); }
 .i-moon, :root[data-theme="dark"] .i-sun { display: none; }
 :root[data-theme="dark"] .i-moon { display: block; }
 
@@ -197,18 +200,16 @@ button, input, textarea { font: inherit; color: inherit; }
   position: relative; display: flex; flex-direction: column; gap: clamp(8px, 1.6vh, 18px);
   cursor: text;
 }
-.lesson-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
-/* The sentence chip is a button: raised like a keycap, it presses down when clicked. */
+.lesson-head { display: flex; align-items: center; justify-content: flex-end; gap: 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+/* The sentence sits on one line with a quiet button after it that deals another. */
+.target-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
 .chip {
-  display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer;
-  padding: 6px 12px; border-radius: 8px; background: var(--chip); color: #fff;
-  font: 600 13px "Mukta", sans-serif; letter-spacing: 0.04em;
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--chip) 60%, #000), 0 5px 10px rgba(0, 0, 0, 0.18);
-  transform: translateY(0); transition: transform 70ms ease-out, box-shadow 70ms ease-out, filter 0.15s;
+  display: inline-flex; align-items: center; gap: 6px; flex: none; cursor: pointer;
+  padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: transparent;
+  color: var(--muted); font: 500 13px "Mukta", sans-serif; transition: color 0.15s, border-color 0.15s, transform 70ms;
 }
-.chip svg { opacity: 0.85; }
-.chip:hover { filter: brightness(1.12); transform: translateY(-1px); box-shadow: 0 4px 0 color-mix(in srgb, var(--chip) 60%, #000), 0 7px 12px rgba(0, 0, 0, 0.2); }
-.chip:active { transform: translateY(3px); box-shadow: 0 0 0 color-mix(in srgb, var(--chip) 60%, #000), 0 2px 4px rgba(0, 0, 0, 0.18); }
+.chip:hover { color: var(--ink); border-color: var(--muted); }
+.chip:active { transform: translateY(1px); }
 
 .target {
   margin: 0; font: 400 clamp(30px, min(4.4vw, 6.4vh), 56px)/1.35 "Tiro Devanagari Hindi", serif;
@@ -368,12 +369,14 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 @media (max-width: 600px) {
   .kb { --gap: 3px; --key-ratio: 2.6; --key-ratio-min: 1.6; --key-max: 64px; }
-  .en { display: none; }
   .stats dt { display: none; }
   .toolbar { padding-top: 8px; }
-  .tools { width: 100%; justify-content: space-between; flex-wrap: nowrap; }
-  .modes { flex: 1; flex-wrap: nowrap; justify-content: space-between; font-size: 12px; }
-  .modes button { padding: 6px 8px; }
+  .tabs button { padding: 8px 10px; }
+  .tools { width: 100%; margin-left: 0; }
+  .modes-label { display: none; }
+  .modes { flex: 1; justify-content: space-between; }
+  .modes button { padding: 6px 8px; font-size: 12px; }
+  .theme { margin-left: 0; }
   .stage { padding-top: 12px; }
   .practice { gap: 10px; }
   .lesson { gap: 8px; }
