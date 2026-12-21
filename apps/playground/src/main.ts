@@ -104,7 +104,12 @@ document.querySelector("#app")!.innerHTML = `
     <section class="panel practice" data-panel="practice">
       <div class="lesson" id="lesson">
         <div class="lesson-head">
-          <span class="chip">वाक्य <span id="lesson-no">१</span>/<span id="lesson-of"></span></span>
+          <div class="pick">
+            <button type="button" class="step" id="prev" aria-label="Previous sentence">‹</button>
+            <span class="chip">वाक्य <span id="lesson-no">१</span>/<span id="lesson-of"></span></span>
+            <button type="button" class="step" id="next-sentence" aria-label="Next sentence">›</button>
+            <button type="button" class="step" id="restart" aria-label="Start this sentence again" title="Esc">↺</button>
+          </div>
           <dl class="stats">
             <div><dt>गति</dt><dd class="speed"><span id="wpm">0</span> wpm</dd></div>
             <div><dt>शुद्धता</dt><dd class="acc"><span id="accuracy">100</span>%</dd></div>
@@ -284,6 +289,16 @@ practiceInput.addEventListener("input", () => {
   renderPractice();
 });
 $("#lesson").addEventListener("click", () => practiceInput.focus());
+// Changing the sentence never takes focus from the typing.
+for (const [id, step] of [["#prev", -1], ["#next-sentence", 1], ["#restart", 0]] as const) {
+  const button = $(id);
+  button.addEventListener("mousedown", (e) => e.preventDefault());
+  button.addEventListener("click", (e) => {
+    e.stopPropagation();
+    loadSample(state.sample + step);
+    practiceInput.focus();
+  });
+}
 
 function renderPractice() {
   const target = SAMPLES[state.sample];
