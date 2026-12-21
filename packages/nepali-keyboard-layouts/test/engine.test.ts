@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { PENDING_IKAR, applyEdit, convert, finalize, keyLabel, typeKey } from "../src/index.ts";
+import { PENDING_IKAR, applyEdit, backspaceWidth, convert, finalize, keyLabel, typeKey } from "../src/index.ts";
 
 const preeti = (keys: string, digits?: "ascii") =>
   convert(keys, "preeti", digits ? { digits } : {});
@@ -113,4 +113,15 @@ test("keyLabel", () => {
   assert.equal(keyLabel("preeti", "!", { digits: "ascii" }), "1");
   assert.equal(keyLabel("traditional", "1", { digits: "ascii" }), "1");
   assert.equal(keyLabel("romanized", "k"), "क");
+});
+
+test("preeti: a pending ikar never leaves a stray ZWNJ behind", () => {
+  // A key that cannot take the ikar settles it as plain ि.
+  assert.deepEqual(typeKey("preeti", PENDING_IKAR, " "), { deleteBefore: 2, insert: "ि " });
+  assert.ok(!convert("l k", "preeti").includes("\u200C"));
+  assert.ok(!convert("l]", "preeti").includes("\u200C"));
+  // Backspace removes the pending ikar whole.
+  assert.equal(backspaceWidth(`क${PENDING_IKAR}`), 2);
+  assert.equal(backspaceWidth("कि"), 1);
+  assert.equal(backspaceWidth(""), 0);
 });

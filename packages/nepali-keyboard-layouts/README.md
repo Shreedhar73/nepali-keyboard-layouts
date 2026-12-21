@@ -68,7 +68,12 @@ convert("g]kfn ;'Gb/ b]z xf] .", "preeti"); // "नेपाल सुन्द�
 
 ## Pending ikar
 
-After `l`, the ि waits for its consonant. While it waits, it is stored in the text as `ZWNJ + ि` (`PENDING_IKAR`), so it shows up and no hidden state is needed. `attach` turns a pending ikar left unresolved into a plain ि when the field loses focus. To do the same on a string, call `finalize(text)`.
+After `l`, the ि waits for its consonant. While it waits, it is stored in the text as `ZWNJ + ि` (`PENDING_IKAR`), so it shows up and no hidden state is needed. The ZWNJ never stays behind on its own:
+- A key that can't take the ikar (space, punctuation, a vowel sign) settles it as a plain ि.
+- Backspace removes the pending pair whole. `attach` handles this for you; with your own handler, use `backspaceWidth(beforeCaret)`.
+- `attach` settles a pending ikar when the field loses focus.
+
+Before you save text that came through your own handler, call `finalize(text)`. A form submitted with Enter does not blur the field.
 
 ## Options
 

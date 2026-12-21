@@ -1,4 +1,4 @@
-import { applyEdit, finalize, typeKey, type LayoutId, type TypingOptions } from "./engine.ts";
+import { PENDING_IKAR, applyEdit, finalize, typeKey, type LayoutId, type TypingOptions } from "./engine.ts";
 
 type Editable = HTMLInputElement | HTMLTextAreaElement;
 
@@ -28,6 +28,7 @@ export function attach(element: Editable, options: AttachOptions): () => void {
 
   function onBeforeInput(event: Event) {
     if (!(event instanceof InputEvent)) return;
+    if (event.inputType === "deleteContentBackward") return deletePendingIkar(event);
     if (event.inputType !== "insertText" || event.data == null) return;
     if (event.isComposing || !event.cancelable) return;
     const layout = readLayout();
@@ -49,6 +50,18 @@ export function attach(element: Editable, options: AttachOptions): () => void {
     event.preventDefault();
     setValue(element, text + element.value.slice(end));
     element.setSelectionRange(text.length, text.length);
+  }
+
+  /** Backspace over a pending ikar removes its ZWNJ too, never leaving it stray. */
+  function deletePendingIkar(event: InputEvent) {
+    const start = element.selectionStart ?? 0;
+    if (start !== element.selectionEnd || !event.cancelable) return;
+    const before = element.value.slice(0, start);
+    if (!before.endsWith(PENDING_IKAR)) return;
+    event.preventDefault();
+    const caret = start - PENDING_IKAR.length;
+    setValue(element, element.value.slice(0, caret) + element.value.slice(start));
+    element.setSelectionRange(caret, caret);
   }
 
   function onBlur() {

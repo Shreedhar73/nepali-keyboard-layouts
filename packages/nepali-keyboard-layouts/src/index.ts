@@ -3,6 +3,7 @@ export {
   PENDING_IKAR,
   PREETI_SPECIAL_KEYS,
   applyEdit,
+  backspaceWidth,
   convert,
   finalize,
   keyLabel,

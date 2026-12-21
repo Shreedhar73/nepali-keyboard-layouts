@@ -107,13 +107,19 @@ function preetiKey(before: string, key: string, options: TypingOptions): Edit | 
   if (key === PREETI_REPH_KEY) return reph(before);
   if (key === PREETI_MODIFIER_KEY) return modify(before);
 
-  const out =
+  const mapped =
     options.digits === "ascii" && key in PREETI_SHIFTED_DIGITS
       ? PREETI_SHIFTED_DIGITS[key]
       : PREETI[key];
-  if (out === undefined) return null;
+  const pending = before.endsWith(PENDING_IKAR);
+  if (mapped === undefined) {
+    // A key that can't take the ikar (space, Enter, …) settles it as plain ि,
+    // so no invisible ZWNJ is ever left behind in the text.
+    return pending ? { deleteBefore: PENDING_IKAR.length, insert: IKAR + key } : null;
+  }
+  const out = mapped;
 
-  if (before.endsWith(PENDING_IKAR)) {
+  if (pending) {
     const body = before.slice(0, -PENDING_IKAR.length);
     // `0f` style full form inside a pending cluster: ण् + ा → ण, then ि.
     if (out === "ा" && body.endsWith(HALANT)) {
@@ -128,7 +134,8 @@ function preetiKey(before: string, key: string, options: TypingOptions): Edit | 
         insert: out + (stillOpen ? PENDING_IKAR : IKAR),
       };
     }
-    return out === key ? null : { deleteBefore: 0, insert: out };
+    // Anything else (a vowel sign, punctuation) settles the ikar first.
+    return { deleteBefore: PENDING_IKAR.length, insert: IKAR + out };
   }
 
   const last = before.slice(-1);
@@ -203,6 +210,16 @@ export function applyEdit(
     text: text.slice(0, start) + edit.insert + text.slice(selectionEnd),
     caret: start + edit.insert.length,
   };
+}
+
+/**
+ * How many code units Backspace should remove before the caret: a pending
+ * ikar (ZWNJ + ि) is one visible thing and goes as a whole, so no stray ZWNJ
+ * is left. Everything else is the browser's normal one-unit delete.
+ */
+export function backspaceWidth(beforeCaret: string): number {
+  if (beforeCaret.endsWith(PENDING_IKAR)) return PENDING_IKAR.length;
+  return beforeCaret.length > 0 ? 1 : 0;
 }
 
 /** Turn any unresolved pending ikar into a plain ि. */

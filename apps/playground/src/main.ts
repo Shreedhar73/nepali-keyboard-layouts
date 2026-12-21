@@ -4,6 +4,7 @@ import {
   PENDING_IKAR,
   applyEdit,
   attach,
+  backspaceWidth,
   convert,
   finalize,
   setValue,
@@ -169,9 +170,7 @@ const keyboard = createKeyboard($("#keyboard"), {
     const start = field.selectionStart;
     const end = field.selectionEnd;
     if (start === end && start === 0) return;
-    // A pending ikar is one visible thing: delete it whole.
-    const before = field.value.slice(0, start);
-    const width = start !== end ? 0 : before.endsWith(PENDING_IKAR) ? PENDING_IKAR.length : 1;
+    const width = start !== end ? 0 : backspaceWidth(field.value.slice(0, start));
     const next = applyEdit(field.value, start, { deleteBefore: width, insert: "" }, end);
     setValue(field, next.text);
     field.setSelectionRange(next.caret, next.caret);
