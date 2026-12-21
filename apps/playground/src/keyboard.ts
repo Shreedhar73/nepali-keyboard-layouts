@@ -44,7 +44,7 @@ const ROWS: ReadonlyArray<ReadonlyArray<CharKey | SpecialKey>> = [
   ],
   [
     ["ControlLeft", "Ctrl", 1.25, "mod"], ["MetaLeft", "Win", 1.25, "mod"],
-    ["AltLeft", "Alt", 1.25, "mod"], ["Space", "आखर", 6.25, "space"],
+    ["AltLeft", "Alt", 1.25, "mod"], ["Space", "आकार", 6.25, "space"],
     ["AltRight", "Alt", 1.25, "mod"], ["Fn", "Fn", 1.25, "dark"],
     ["ContextMenu", "Menu", 1.25, "mod"], ["ControlRight", "Ctrl", 1.25, "mod"],
   ],
@@ -106,7 +106,7 @@ export function createKeyboard(root: HTMLElement, handlers: KeyboardHandlers): K
     <div class="kb-tilt">
       <div class="kb-case">
         <div class="kb-strip">
-          <span class="kb-brand">आखर · AK–87 MECHANICAL</span>
+          <span class="kb-brand">आकार · AK–87 MECHANICAL</span>
           <span class="kb-hw" aria-hidden="true">
             <span class="kb-leds"><span class="led on"></span><span class="led"></span><span class="led"></span></span>
             <span class="kb-knob"></span>

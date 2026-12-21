@@ -198,14 +198,17 @@ button, input, textarea { font: inherit; color: inherit; }
   cursor: text;
 }
 .lesson-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.pick { display: flex; align-items: center; gap: 4px; }
-.step {
-  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--card);
-  color: var(--ink); font: 600 18px/1 var(--latin), sans-serif; cursor: pointer; display: grid; place-items: center;
+/* The sentence chip is a button: raised like a keycap, it presses down when clicked. */
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer;
+  padding: 6px 12px; border-radius: 8px; background: var(--chip); color: #fff;
+  font: 600 13px "Mukta", sans-serif; letter-spacing: 0.04em;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--chip) 60%, #000), 0 5px 10px rgba(0, 0, 0, 0.18);
+  transform: translateY(0); transition: transform 70ms ease-out, box-shadow 70ms ease-out, filter 0.15s;
 }
-.step:hover { border-color: var(--crimson); color: var(--crimson); }
-#restart { margin-left: 4px; font-size: 16px; }
-.chip { padding: 5px 10px; border-radius: 6px; background: var(--chip); color: #fff; letter-spacing: 0.04em; font-family: "Mukta", sans-serif; text-transform: none; }
+.chip svg { opacity: 0.85; }
+.chip:hover { filter: brightness(1.12); transform: translateY(-1px); box-shadow: 0 4px 0 color-mix(in srgb, var(--chip) 60%, #000), 0 7px 12px rgba(0, 0, 0, 0.2); }
+.chip:active { transform: translateY(3px); box-shadow: 0 0 0 color-mix(in srgb, var(--chip) 60%, #000), 0 2px 4px rgba(0, 0, 0, 0.18); }
 
 .target {
   margin: 0; font: 400 clamp(30px, min(4.4vw, 6.4vh), 56px)/1.35 "Tiro Devanagari Hindi", serif;

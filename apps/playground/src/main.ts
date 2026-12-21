@@ -87,7 +87,7 @@ const SUN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke=
 const MOON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="i-moon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>`;
 
 document.querySelector("#app")!.innerHTML = `
-  <h1 class="sr-only">आखर · Nepali keyboard</h1>
+  <h1 class="sr-only">आकार · Nepali keyboard</h1>
   <header class="toolbar">
     <nav class="tabs" role="tablist" aria-label="Screens">
       <button role="tab" data-tab="practice">अभ्यास<span class="en"> · Practice</span></button>
@@ -104,12 +104,7 @@ document.querySelector("#app")!.innerHTML = `
     <section class="panel practice" data-panel="practice">
       <div class="lesson" id="lesson">
         <div class="lesson-head">
-          <div class="pick">
-            <button type="button" class="step" id="prev" aria-label="Previous sentence">‹</button>
-            <span class="chip">वाक्य <span id="lesson-no">१</span>/<span id="lesson-of"></span></span>
-            <button type="button" class="step" id="next-sentence" aria-label="Next sentence">›</button>
-            <button type="button" class="step" id="restart" aria-label="Start this sentence again" title="Esc">↺</button>
-          </div>
+          <button type="button" class="chip" id="shuffle" title="Another sentence" aria-label="Another sentence"><span>वाक्य <span id="lesson-no">१</span>/<span id="lesson-of"></span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 14 4 4-4 4"></path><path d="m18 2 4 4-4 4"></path><path d="M2 18h2a4 4 0 0 0 3.3-1.7l5.4-7.6A4 4 0 0 1 16 7h6"></path><path d="M2 6h2a4 4 0 0 1 3.6 2.2"></path><path d="M22 18h-6a4 4 0 0 1-3.3-1.8l-.4-.5"></path></svg></button>
           <dl class="stats">
             <div><dt>गति</dt><dd class="speed"><span id="wpm">0</span> wpm</dd></div>
             <div><dt>शुद्धता</dt><dd class="acc"><span id="accuracy">100</span>%</dd></div>
@@ -229,7 +224,7 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
     // Enter never types into the sentence; when it is done, it moves on.
     e.preventDefault();
-    if (state.finishedAt) loadSample(state.sample + 1);
+    if (state.finishedAt) nextSentence();
     practiceInput.focus();
     return;
   }
@@ -289,16 +284,35 @@ practiceInput.addEventListener("input", () => {
   renderPractice();
 });
 $("#lesson").addEventListener("click", () => practiceInput.focus());
-// Changing the sentence never takes focus from the typing.
-for (const [id, step] of [["#prev", -1], ["#next-sentence", 1], ["#restart", 0]] as const) {
-  const button = $(id);
-  button.addEventListener("mousedown", (e) => e.preventDefault());
-  button.addEventListener("click", (e) => {
-    e.stopPropagation();
-    loadSample(state.sample + step);
-    practiceInput.focus();
-  });
+// The chip deals the sentences in a shuffled round: each once, then a fresh shuffle.
+function shuffled(): number[] {
+  const order = SAMPLES.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
 }
+let round = shuffled();
+let dealt = 0;
+function nextSentence() {
+  dealt++;
+  if (dealt >= round.length) {
+    const last = round[round.length - 1];
+    round = shuffled();
+    // Never the same sentence twice in a row across rounds.
+    if (round[0] === last) [round[0], round[1]] = [round[1], round[0]];
+    dealt = 0;
+  }
+  loadSample(round[dealt]);
+}
+const shuffleButton = $("#shuffle");
+shuffleButton.addEventListener("mousedown", (e) => e.preventDefault());
+shuffleButton.addEventListener("click", (e) => {
+  e.stopPropagation();
+  nextSentence();
+  practiceInput.focus();
+});
 
 function renderPractice() {
   const target = SAMPLES[state.sample];
@@ -331,7 +345,7 @@ function renderPractice() {
   renderTyped(typed, target);
   targetEl.classList.toggle("done", done);
 
-  $("#lesson-no").textContent = toNe(state.sample + 1);
+  $("#lesson-no").textContent = toNe(dealt + 1);
   $("#lesson-of").textContent = toNe(SAMPLES.length);
   $("#fill").style.width = `${Math.round((correct / total) * 100)}%`;
   $("#accuracy").textContent = reached ? String(Math.max(0, Math.round(((reached - wrong.size) / reached) * 100))) : "100";
@@ -472,7 +486,7 @@ function refresh() {
   renderPractice();
 }
 
-loadSample(0);
+loadSample(round[0]);
 renderWrite();
 refresh();
 practiceInput.focus();
