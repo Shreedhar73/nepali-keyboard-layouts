@@ -141,7 +141,7 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body {
-  /* The GBV screening tool's glowBottom: the primary colour at 31% along the
+  /* A bottom glow: the primary colour at 31% along the
      whole bottom edge, holding its strength low down and fading up the page. */
   background:
     radial-gradient(ellipse 140% 95% at 50% 100%, var(--glow) 0%, var(--glow) 30%, transparent 100%),

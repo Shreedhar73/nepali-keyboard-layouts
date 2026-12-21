@@ -13,7 +13,7 @@ layouts, plus a playground app to try them.
   - A half form plus `f` gives the full letter (`if` → ष).
   - Output is always Unicode.
 
-Motivation: the UNFPA safehouse app labelled nepalify's Traditional layout
+Motivation: a production app labelled nepalify's Traditional layout
 "Preeti", and Preeti typists found it was not Preeti.
 
 ## Design
@@ -25,7 +25,7 @@ Motivation: the UNFPA safehouse app labelled nepalify's Traditional layout
 - `attach(element, options)`: a DOM helper. It listens to `beforeinput` and writes the value through the native setter, then fires an `input` event, so React-controlled inputs see the change.
 - `convert(text, layout)`: folds keystrokes through `typeKey`. With `preeti` it doubles as a legacy Preeti → Unicode converter.
 - `keyLabel(layout, key)`: on-screen keyboard labels.
-- Option `digits: "devanagari" | "ascii"`. Safehouse needs ASCII digits.
+- Option `digits: "devanagari" | "ascii"`. Some apps need ASCII digits.
 
 ## Tasks
 
@@ -39,4 +39,4 @@ Motivation: the UNFPA safehouse app labelled nepalify's Traditional layout
 - [x] Verify: typecheck, tests, build, playground driven in a browser at desktop and 375px. Driven by Playwright with Brave, since the Chrome extension wasn't connected. Real keystrokes in all four modes, pending ikar, mid-text insert, on-screen keys, Ctrl+Space, ASCII-digit option, practice (100% on a clean run), converter. No console errors; 375px has no overflow. Fixed along the way: practice counted Preeti's in-between states as mistakes, the layout picker wrapped at 375px, and the favicon 404'd.
 - [ ] GitHub repo under Shreedhar73 (after confirming visibility) + Pages deploy workflow
 - [ ] Publish to npm: done by the owner with `npm publish --access public`
-- [ ] Later, in safehouse: swap nepalify for this package (separate plan-with-me)
+- [ ] Later, in the first consuming app: swap nepalify for this package (separate plan-with-me)
