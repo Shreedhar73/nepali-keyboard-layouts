@@ -14,6 +14,7 @@ import {
 } from "@shreedhar/nepali-keyboard-layouts";
 
 import { createKeyboard } from "./keyboard.ts";
+import { canUse3d, createKeyboard3d } from "./keyboard3d.ts";
 import { SAMPLES } from "./samples.ts";
 
 type Mode = LayoutId | "english";
@@ -160,7 +161,8 @@ function persist() {
 
 // ---- keyboard --------------------------------------------------------------
 
-const keyboard = createKeyboard($("#keyboard"), {
+const makeKeyboard = canUse3d() ? createKeyboard3d : createKeyboard;
+const keyboard = makeKeyboard($("#keyboard"), {
   onKey(key) {
     const field = lastField;
     const start = field.selectionStart;

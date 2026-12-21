@@ -6,10 +6,10 @@ import {
 } from "@shreedhar/nepali-keyboard-layouts";
 
 /** US QWERTY: [event.code, base key, shifted key]. */
-type KeyDef = readonly [code: string, base: string, shift: string];
-type Special = readonly [code: string, label: string, grow: number];
+export type KeyDef = readonly [code: string, base: string, shift: string];
+export type Special = readonly [code: string, label: string, grow: number];
 
-const ROWS: ReadonlyArray<ReadonlyArray<KeyDef | Special>> = [
+export const ROWS: ReadonlyArray<ReadonlyArray<KeyDef | Special>> = [
   [
     ["Backquote", "`", "~"], ["Digit1", "1", "!"], ["Digit2", "2", "@"],
     ["Digit3", "3", "#"], ["Digit4", "4", "$"], ["Digit5", "5", "%"],
@@ -37,7 +37,7 @@ const ROWS: ReadonlyArray<ReadonlyArray<KeyDef | Special>> = [
   [["Space", "", 8]],
 ];
 
-const isSpecial = (k: KeyDef | Special): k is Special => typeof k[2] === "number";
+export const isSpecial = (k: KeyDef | Special): k is Special => typeof k[2] === "number";
 
 export interface KeyboardHandlers {
   /** A printable key was clicked; `key` is the ASCII key that was "pressed". */

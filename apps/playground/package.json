@@ -9,9 +9,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@shreedhar/nepali-keyboard-layouts": "*"
+    "@shreedhar/nepali-keyboard-layouts": "*",
+    "three": "^0.180.0"
   },
   "devDependencies": {
+    "@types/three": "^0.180.0",
     "typescript": "^5.7.2",
     "vite": "^7.0.0"
   }

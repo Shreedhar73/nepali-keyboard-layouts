@@ -153,6 +153,9 @@ textarea[readonly] { border-bottom-style: dashed; }
 .note { max-width: 1040px; margin: 20px auto 0; font-size: 13px; color: var(--desk-faint); }
 .note code { color: var(--desk-ink); }
 
+#keyboard.keyboard3d { margin-inline: -2vw; }
+.keyboard3d canvas { display: block; width: 100%; touch-action: manipulation; }
+
 @media (max-width: 720px) {
   .keyboard { gap: 4px; padding: 6px; border-radius: 12px; }
   .kb-row { gap: 4px; }
