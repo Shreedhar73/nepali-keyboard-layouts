@@ -1,7 +1,6 @@
 import "./style.css";
 
 import {
-  PENDING_IKAR,
   applyEdit,
   attach,
   backspaceWidth,
@@ -13,108 +12,144 @@ import {
   type TypingOptions,
 } from "@shreedhar/nepali-keyboard-layouts";
 
-import { createKeyboard } from "./keyboard.ts";
-import { canUse3d, createKeyboard3d } from "./keyboard3d.ts";
+import { createKeyboard, fingerFor } from "./keyboard.ts";
+import { nextKey, settled } from "./next-key.ts";
 import { SAMPLES } from "./samples.ts";
 
 type Mode = LayoutId | "english";
+type Theme = "light" | "dark";
 
-const MODES: ReadonlyArray<{ id: Mode; name: string; hint: string }> = [
-  { id: "romanized", name: "Romanized", hint: "Phonetic: k → क, ka → का." },
-  { id: "traditional", name: "Traditional", hint: "Letter first: s then l → कि." },
-  { id: "preeti", name: "Preeti", hint: "Preeti order: l then s → कि, s d { → कर्म." },
-  { id: "english", name: "English", hint: "Keys type as printed." },
+const MODES: ReadonlyArray<{ id: Mode; name: string }> = [
+  { id: "traditional", name: "Traditional" },
+  { id: "preeti", name: "Preeti" },
+  { id: "romanized", name: "Romanized" },
+  { id: "english", name: "English" },
 ];
 
+// ---- saved preferences -------------------------------------------------------
+
 const STORAGE_KEY = "nkl-playground";
+const THEME_KEY = "akhar-theme";
 const saved = (() => {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as {
-      mode?: Mode;
-      asciiDigits?: boolean;
-    };
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as { mode?: Mode; asciiDigits?: boolean };
   } catch {
     return {};
   }
 })();
 
 const state = {
-  mode: (MODES.some((m) => m.id === saved.mode) ? saved.mode : "preeti") as Mode,
+  mode: (MODES.some((m) => m.id === saved.mode) ? saved.mode : "traditional") as Mode,
   asciiDigits: saved.asciiDigits ?? false,
   tab: "practice" as "practice" | "write" | "convert",
   sample: 0,
   startedAt: 0,
-  typed: 0,
-  mistakes: 0,
+  finishedAt: 0,
 };
 
 const layout = (): LayoutId | null => (state.mode === "english" ? null : state.mode);
 const options = (): TypingOptions => ({ digits: state.asciiDigits ? "ascii" : "devanagari" });
 
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: state.mode, asciiDigits: state.asciiDigits }));
+  } catch {
+    /* storage unavailable: the preference just does not persist */
+  }
+}
+
+// ---- theme: system by default, the person's choice once they make one ---------
+
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+function storedTheme(): Theme | null {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    return t === "light" || t === "dark" ? t : null;
+  } catch {
+    return null;
+  }
+}
+function applyTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme;
+  const button = document.querySelector<HTMLButtonElement>("#theme");
+  if (button) {
+    button.setAttribute("aria-pressed", String(theme === "dark"));
+    button.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  }
+}
+const currentTheme = (): Theme => storedTheme() ?? (systemDark.matches ? "dark" : "light");
+applyTheme(currentTheme());
+systemDark.addEventListener("change", () => {
+  if (!storedTheme()) applyTheme(currentTheme());
+});
+
+// ---- markup -------------------------------------------------------------------
+
+const SUN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="i-sun"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>`;
+const MOON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="i-moon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>`;
+
 document.querySelector("#app")!.innerHTML = `
   <header class="bar">
-    <h1 tabindex="-1">आखर <span>Nepali keyboard</span></h1>
-    <nav class="tabs" role="tablist">
-      <button role="tab" data-tab="practice">अभ्यास<small>Practice</small></button>
-      <button role="tab" data-tab="write">लेखन<small>Write</small></button>
-      <button role="tab" data-tab="convert">प्रीति → युनिकोड<small>Convert</small></button>
+    <div class="brand">
+      <h1 class="logo" tabindex="-1">आखर</h1>
+      <span class="brand-sub">Nepali keyboard</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Screens">
+      <button role="tab" data-tab="practice">अभ्यास<span class="en"> · Practice</span></button>
+      <button role="tab" data-tab="write">लेखन<span class="en"> · Write</span></button>
+      <button role="tab" data-tab="convert">रूपान्तरण<span class="en"> · Convert</span></button>
     </nav>
+    <div class="tools">
+      <div class="modes" role="radiogroup" aria-label="Keyboard layout" id="modes"></div>
+      <label class="digits"><input type="checkbox" id="ascii" /> ASCII 0–9</label>
+      <button type="button" id="theme" class="theme">${SUN}${MOON}</button>
+    </div>
   </header>
 
-  <main class="paper">
-    <section class="panel" data-panel="practice">
-      <p class="target" id="target" aria-live="polite"></p>
-      <textarea id="practice-input" rows="1" placeholder="यहाँ टाइप गर्नुहोस्" spellcheck="false" autocomplete="off" aria-label="Type the sentence above"></textarea>
-      <div class="foot">
-        <dl class="stats">
-          <div><dt>WPM</dt><dd id="wpm">0</dd></div>
-          <div><dt>Accuracy</dt><dd><span id="accuracy">100</span>%</dd></div>
-          <div><dt>Done</dt><dd><span id="progress">0</span>%</dd></div>
-        </dl>
-        <div class="actions">
-          <button type="button" id="restart" class="quiet">Restart</button>
-          <button type="button" id="next" class="go">Next sentence</button>
+
+  <main class="stage">
+    <section class="panel practice" data-panel="practice">
+      <div class="lesson" id="lesson">
+        <div class="lesson-head">
+          <span class="chip">वाक्य <span id="lesson-no">१</span></span>
+          <span id="lesson-label"></span>
+          <span class="shortcuts">Esc restart · Enter next · Ctrl+Space layout</span>
         </div>
+        <p class="target" id="target" aria-hidden="true"></p>
+        <div class="progress">
+          <div class="track"><div class="fill" id="fill"></div></div>
+          <span id="count"></span>
+        </div>
+        <textarea id="practice-input" class="type-in" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Type the practice sentence"></textarea>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-label">गति<span class="en"> · Speed</span></div><div class="stat-value speed"><span id="wpm">0</span> <small>wpm</small></div></div>
+        <div class="stat"><div class="stat-label">शुद्धता<span class="en"> · Accuracy</span></div><div class="stat-value acc"><span id="accuracy">100</span><small>%</small></div></div>
+        <div class="stat"><div class="stat-label">समय<span class="en"> · Time</span></div><div class="stat-value time" id="time">00:00</div></div>
+        <div class="next" id="next" aria-live="polite"><span class="next-dev" id="next-dev"></span><span id="next-text"></span></div>
       </div>
     </section>
 
-    <section class="panel" data-panel="write" hidden>
-      <textarea id="write-input" rows="5" placeholder="जे मन लाग्छ लेख्नुहोस्…" spellcheck="false" aria-label="Free writing"></textarea>
-      <div class="foot">
-        <dl class="stats">
-          <div><dt>Characters</dt><dd id="chars">0</dd></div>
-          <div><dt>Words</dt><dd id="words">0</dd></div>
-        </dl>
-        <div class="actions">
-          <button type="button" id="clear" class="quiet">Clear</button>
-          <button type="button" id="copy" class="go">Copy text</button>
-        </div>
+    <section class="panel write" data-panel="write" hidden>
+      <textarea id="write-input" class="sheet" rows="4" placeholder="जे मन लाग्छ लेख्नुहोस्…" spellcheck="false" aria-label="Free writing"></textarea>
+      <div class="row">
+        <span class="muted"><b id="chars">0</b> characters · <b id="words">0</b> words</span>
+        <span class="row-actions"><button type="button" id="clear" class="btn quiet">Clear</button><button type="button" id="copy" class="btn">Copy text</button></span>
       </div>
     </section>
 
     <section class="panel convert" data-panel="convert" hidden>
-      <div>
-        <label for="convert-input">Old Preeti text, as it pastes from a Word file</label>
-        <textarea id="convert-input" rows="4" spellcheck="false" placeholder="g]kfn ;'Gb/ b]z xf] ."></textarea>
-      </div>
-      <div>
-        <label for="convert-output">Unicode</label>
-        <textarea id="convert-output" rows="4" readonly></textarea>
-      </div>
-      <div class="foot"><span></span><div class="actions"><button type="button" id="copy-converted" class="go">Copy Unicode</button></div></div>
+      <div class="field"><label for="convert-input">Old Preeti text, as it pastes from a Word file</label>
+        <textarea id="convert-input" class="sheet mono" rows="3" spellcheck="false" placeholder="g]kfn ;'Gb/ b]z xf] ."></textarea></div>
+      <div class="field"><label for="convert-output">Unicode</label>
+        <textarea id="convert-output" class="sheet" rows="3" readonly></textarea></div>
+      <div class="row"><span></span><span class="row-actions"><button type="button" id="copy-converted" class="btn">Copy Unicode</button></span></div>
     </section>
+
   </main>
 
-  <section class="desk" aria-label="Keyboard">
-    <div class="deck">
-      <div class="switches">
-        <div class="modes" role="radiogroup" aria-label="Layout" id="modes"></div>
-        <label class="digits"><input type="checkbox" id="ascii" /> ASCII digits</label>
-      </div>
-      <p class="hint"><span id="mode-hint"></span><span class="kbd">Ctrl + Space</span> switches layout</p>
-      <div id="keyboard"></div>
-    </div>
-    <p class="note">Output is always Unicode. Preeti keys <code>\`</code> <code>&lt;</code> <code>&gt;</code> still need checking by a Preeti typist.</p>
+  <section class="kb-area" aria-label="Keyboard">
+    <div id="keyboard"></div>
   </section>
 `;
 
@@ -124,14 +159,25 @@ const writeInput = $<HTMLTextAreaElement>("#write-input");
 const convertInput = $<HTMLTextAreaElement>("#convert-input");
 const convertOutput = $<HTMLTextAreaElement>("#convert-output");
 let lastField: HTMLTextAreaElement = practiceInput;
+applyTheme(currentTheme());
 
-// ---- layout picker ---------------------------------------------------------
+$("#theme").addEventListener("click", () => {
+  const next: Theme = currentTheme() === "dark" ? "light" : "dark";
+  try {
+    localStorage.setItem(THEME_KEY, next);
+  } catch {
+    /* choice lasts for this visit only */
+  }
+  applyTheme(next);
+});
+
+// ---- layout picker --------------------------------------------------------------
 
 const modesEl = $("#modes");
 for (const mode of MODES) {
   const button = document.createElement("button");
   button.type = "button";
-  button.role = "radio";
+  button.setAttribute("role", "radio");
   button.dataset.mode = mode.id;
   button.textContent = mode.name;
   button.addEventListener("click", () => setMode(mode.id));
@@ -151,18 +197,9 @@ function setMode(mode: Mode) {
   refresh();
 }
 
-function persist() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: state.mode, asciiDigits: state.asciiDigits }));
-  } catch {
-    /* storage unavailable: preference just does not persist */
-  }
-}
+// ---- keyboard ---------------------------------------------------------------------
 
-// ---- keyboard --------------------------------------------------------------
-
-const makeKeyboard = canUse3d() ? createKeyboard3d : createKeyboard;
-const keyboard = makeKeyboard($("#keyboard"), {
+const keyboard = createKeyboard($("#keyboard"), {
   onKey(key) {
     const field = lastField;
     const start = field.selectionStart;
@@ -200,108 +237,186 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   keyboard.setShift(e.shiftKey);
-  keyboard.flash(e.code);
+  keyboard.press(e.code);
+
+  if (state.tab !== "practice") return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    loadSample(state.sample);
+    practiceInput.focus();
+    return;
+  }
+  if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
+    // Enter never types into the sentence; when it is done, it moves on.
+    e.preventDefault();
+    if (state.finishedAt) loadSample(state.sample + 1);
+    practiceInput.focus();
+    return;
+  }
+  // Typing anywhere on the practice screen types into the sentence.
+  const active = document.activeElement;
+  const typing = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement;
+  if (!typing && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) practiceInput.focus();
 });
-window.addEventListener("keyup", (e) => keyboard.setShift(e.shiftKey));
+window.addEventListener("keyup", (e) => {
+  keyboard.setShift(e.shiftKey);
+  keyboard.release(e.code);
+});
 window.addEventListener("blur", () => keyboard.setShift(false));
 
-// ---- tabs ------------------------------------------------------------------
+// ---- tabs ---------------------------------------------------------------------------
 
 for (const tab of document.querySelectorAll<HTMLButtonElement>("[data-tab]")) {
   tab.addEventListener("click", () => {
     state.tab = tab.dataset.tab as typeof state.tab;
     refresh();
-    if (state.tab === "practice") practiceInput.focus();
-    if (state.tab === "write") writeInput.focus();
-    if (state.tab === "convert") convertInput.focus();
+    ({ practice: practiceInput, write: writeInput, convert: convertInput })[state.tab].focus();
   });
 }
 
-// ---- practice --------------------------------------------------------------
+// ---- practice -------------------------------------------------------------------------
 
 const targetEl = $("#target");
+const segmenter = new Intl.Segmenter("ne", { granularity: "grapheme" });
+const NE_DIGITS = "०१२३४५६७८९";
+const toNe = (n: number) => String(n).replace(/\d/g, (d) => NE_DIGITS[Number(d)]);
+
+/** Mistakes are judged a few characters behind the caret: Preeti rewrites its tail while you type. */
+const SETTLE = 4;
+const wrong = new Set<string>();
+let reached = 0;
 
 function loadSample(index: number) {
   state.sample = (index + SAMPLES.length) % SAMPLES.length;
   state.startedAt = 0;
-  state.typed = 0;
-  state.mistakes = 0;
+  state.finishedAt = 0;
+  wrong.clear();
+  reached = 0;
   setValue(practiceInput, "");
-  practiceInput.disabled = false;
-  renderPractice();
 }
 
-/** Compare typed text with the sample; a trailing pending ikar is not a mistake yet. */
+practiceInput.addEventListener("input", () => {
+  const target = SAMPLES[state.sample];
+  const value = settled(practiceInput.value);
+  if (!state.startedAt && value) state.startedAt = performance.now();
+  const done = value === target;
+  const settledUpTo = done ? value.length : value.length - SETTLE;
+  for (let i = 0; i < settledUpTo; i++) {
+    if (value[i] !== target[i]) wrong.add(`${i}:${value[i]}`);
+  }
+  reached = Math.max(reached, value.length);
+  if (done && !state.finishedAt) state.finishedAt = performance.now();
+  renderPractice();
+});
+$("#lesson").addEventListener("click", () => practiceInput.focus());
+
 function renderPractice() {
   const target = SAMPLES[state.sample];
-  const raw = practiceInput.value;
-  const typed = raw.endsWith(PENDING_IKAR) ? raw.slice(0, -PENDING_IKAR.length) : finalize(raw);
+  const typed = settled(practiceInput.value);
+  const done = typed === target;
+
+  // Draw by grapheme, so a cluster like का is marked as one letter.
   const frag = document.createDocumentFragment();
+  let total = 0;
   let correct = 0;
-  let firstWrong = -1;
-  for (let i = 0; i < target.length; i++) {
+  let current = !done;
+  for (const { segment, index } of segmenter.segment(target)) {
+    total++;
+    const end = index + segment.length;
     const span = document.createElement("span");
-    span.textContent = target[i];
-    if (i < typed.length) {
-      const ok = typed[i] === target[i];
-      span.className = ok ? "ok" : "bad";
-      if (ok) correct++;
-      else if (firstWrong < 0) firstWrong = i;
-    } else if (i === typed.length) {
-      span.className = "cursor";
+    span.textContent = segment;
+    const part = typed.slice(index, Math.min(end, typed.length));
+    if (typed.length > index && !segment.startsWith(part)) {
+      span.className = "bad";
+    } else if (typed.length >= end) {
+      span.className = "ok";
+      correct++;
+    } else if (current && typed.length >= index) {
+      span.className = "cur";
+      current = false;
     }
     frag.append(span);
   }
   targetEl.replaceChildren(frag);
-  targetEl.classList.toggle("done", typed === target);
+  targetEl.classList.toggle("done", done);
 
-  const minutes = state.startedAt ? (performance.now() - state.startedAt) / 60000 : 0;
-  $("#wpm").textContent = minutes > 0.02 ? String(Math.round(correct / 5 / minutes)) : "0";
-  $("#accuracy").textContent = state.typed
-    ? String(Math.max(0, Math.round(((state.typed - state.mistakes) / state.typed) * 100)))
-    : "100";
-  $("#progress").textContent = String(Math.min(100, Math.round((correct / target.length) * 100)));
-  if (typed === target) practiceInput.blur();
+  $("#lesson-no").textContent = toNe(state.sample + 1);
+  $("#lesson-label").textContent = `Sentence ${state.sample + 1} of ${SAMPLES.length} · ${MODES.find((m) => m.id === state.mode)!.name}`;
+  $("#fill").style.width = `${Math.round((correct / total) * 100)}%`;
+  $("#count").textContent = `${correct} / ${total} letters`;
+  $("#accuracy").textContent = reached ? String(Math.max(0, Math.round(((reached - wrong.size) / reached) * 100))) : "100";
+  renderClock();
+  renderNext();
 }
 
-/**
- * Mistakes are judged a few characters behind the caret: Preeti rewrites its
- * tail while you type (हा becomes हो, a reph moves back over its syllable), so
- * the last characters are not final yet. Each wrong character counts once.
- */
-const SETTLE = 4;
-const wrong = new Set<string>();
-let reached = 0;
-function resetScore() {
-  wrong.clear();
-  reached = 0;
-}
-practiceInput.addEventListener("input", () => {
-  if (!state.startedAt) state.startedAt = performance.now();
+function renderClock() {
+  const end = state.finishedAt || performance.now();
+  const ms = state.startedAt ? end - state.startedAt : 0;
+  const seconds = Math.floor(ms / 1000);
+  $("#time").textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  // Words per minute counts only what matches the sentence so far (5 characters a word).
   const target = SAMPLES[state.sample];
-  const value = finalize(practiceInput.value.replace(new RegExp(`${PENDING_IKAR}$`), ""));
-  const done = value === target;
-  const settled = done ? value.length : value.length - SETTLE;
-  for (let i = 0; i < settled; i++) {
-    if (value[i] !== target[i]) wrong.add(`${i}:${value[i]}`);
-  }
-  reached = Math.max(reached, value.length);
-  state.typed = reached;
-  state.mistakes = wrong.size;
-  renderPractice();
-});
-$("#restart").addEventListener("click", () => {
-  resetScore();
-  loadSample(state.sample);
-  practiceInput.focus();
-});
-$("#next").addEventListener("click", () => {
-  resetScore();
-  loadSample(state.sample + 1);
-  practiceInput.focus();
-});
+  const typed = settled(practiceInput.value);
+  let matched = 0;
+  while (matched < typed.length && typed[matched] === target[matched]) matched++;
+  const minutes = ms / 60000;
+  $("#wpm").textContent = minutes > 0.02 ? String(Math.round(matched / 5 / minutes)) : "0";
+}
+window.setInterval(() => {
+  if (state.tab === "practice" && state.startedAt && !state.finishedAt) renderClock();
+}, 500);
 
-// ---- free write ------------------------------------------------------------
+function renderNext() {
+  const box = $("#next");
+  const dev = $("#next-dev");
+  const text = $("#next-text");
+  if (state.tab !== "practice") {
+    keyboard.setNext(null);
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  const target = SAMPLES[state.sample];
+  const typed = settled(practiceInput.value);
+  if (typed === target) {
+    keyboard.setNext("Enter");
+    dev.textContent = "✓";
+    text.innerHTML = "Done. Press <b>Enter</b> for the next sentence";
+    return;
+  }
+  const next = nextKey(layout(), practiceInput.value, target, options());
+  keyboard.setNext(next?.code ?? null);
+  if (!next) {
+    dev.textContent = "?";
+    text.textContent = "No single key types this letter in this layout";
+    return;
+  }
+  if (next.code === "Backspace") {
+    dev.textContent = "⌫";
+    text.innerHTML = "Fix the mistake: press <b>Back</b>";
+    return;
+  }
+  let at = 0;
+  while (at < typed.length && typed[at] === target[at]) at++;
+  const upcoming = [...segmenter.segment(target.slice(at))][0]?.segment ?? "";
+  dev.textContent = upcoming.trim() ? upcoming : "␣";
+  const keyName = next.code === "Space" ? "Space" : next.shift ? `Shift + ${next.key}` : next.key.toUpperCase();
+  const finger = fingerFor(next.code);
+  text.innerHTML = "";
+  text.append("Next: press ");
+  const b = document.createElement("b");
+  b.textContent = keyName;
+  text.append(b);
+  if (finger) {
+    text.append(" with your ");
+    const f = document.createElement("b");
+    f.className = "finger-name";
+    f.textContent = finger;
+    text.append(f);
+  }
+}
+
+// ---- free write ----------------------------------------------------------------------
 
 function renderWrite() {
   const text = finalize(writeInput.value);
@@ -315,14 +430,12 @@ $("#clear").addEventListener("click", () => {
 });
 $("#copy").addEventListener("click", (e) => copy(finalize(writeInput.value), e.currentTarget as HTMLButtonElement));
 
-// ---- converter -------------------------------------------------------------
+// ---- converter ---------------------------------------------------------------------------
 
 convertInput.addEventListener("input", () => {
   convertOutput.value = convert(convertInput.value, "preeti", options());
 });
-$("#copy-converted").addEventListener("click", (e) =>
-  copy(convertOutput.value, e.currentTarget as HTMLButtonElement),
-);
+$("#copy-converted").addEventListener("click", (e) => copy(convertOutput.value, e.currentTarget as HTMLButtonElement));
 
 async function copy(text: string, button: HTMLButtonElement) {
   const label = button.textContent;
@@ -335,7 +448,7 @@ async function copy(text: string, button: HTMLButtonElement) {
   setTimeout(() => (button.textContent = label), 1200);
 }
 
-// ---- render ----------------------------------------------------------------
+// ---- render -------------------------------------------------------------------------------
 
 function refresh() {
   for (const button of modesEl.querySelectorAll<HTMLButtonElement>("button")) {
@@ -343,7 +456,6 @@ function refresh() {
     button.setAttribute("aria-checked", String(on));
     button.classList.toggle("is-on", on);
   }
-  $("#mode-hint").textContent = MODES.find((m) => m.id === state.mode)!.hint;
   for (const tab of document.querySelectorAll<HTMLButtonElement>("[data-tab]")) {
     const on = tab.dataset.tab === state.tab;
     tab.setAttribute("aria-selected", String(on));
@@ -352,9 +464,10 @@ function refresh() {
   for (const panel of document.querySelectorAll<HTMLElement>("[data-panel]")) {
     panel.hidden = panel.dataset.panel !== state.tab;
   }
-  // The converter always reads Preeti keys, so show the Preeti chart there.
+  // The converter always reads Preeti keys, so show the Preeti legends there.
   keyboard.render(state.tab === "convert" ? "preeti" : layout(), options());
   if (state.tab === "convert") convertOutput.value = convert(convertInput.value, "preeti", options());
+  renderPractice();
 }
 
 loadSample(0);

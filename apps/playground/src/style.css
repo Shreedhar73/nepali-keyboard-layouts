@@ -1,181 +1,419 @@
-@import url("https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
-:root {
-  color-scheme: light dark;
-  --paper: light-dark(#ffffff, #111318);
-  --ink: light-dark(#15171c, #eceef2);
-  --faint: light-dark(#a3a8b3, #5d6371);
-  --rule: light-dark(#e6e8ec, #262a33);
-  --crimson: #dc143c;
-  --desk: light-dark(#0f2f7a, #0a1d4d);
-  --desk-deep: light-dark(#0a225b, #061336);
-  --desk-ink: #dfe6f7;
-  --desk-faint: #8ea0cc;
-  --cap: light-dark(#fbfbfd, #e9ecf3);
-  --cap-low: light-dark(#e4e7ee, #c9cfdc);
-  --cap-edge: light-dark(#9aa5bf, #7d89a6);
-  --cap-ink: #15171c;
-  --serif: "Tiro Devanagari Hindi", "Kohinoor Devanagari", "Noto Serif Devanagari", serif;
-  --sans: "Mukta", "Kohinoor Devanagari", system-ui, sans-serif;
+/*
+ * Two themes, one set of names. Light is the "Kagaz" artboard, dark is "Raat".
+ * Everything below reads these variables, so switching theme swaps only them.
+ */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --latin: "Instrument Sans";
+
+  --bg: #f6f1e7;
+  --glow-top: rgba(200, 16, 46, 0.1);
+  --glow-bottom: rgba(29, 58, 138, 0.16);
+  --bar-bg: transparent;
+  --bar-line: transparent;
+  --ink: #1b1f3b;
+  --crimson: #c8102e;
+  --blue: #1d3a8a;
+  --muted: #5e5848;
+  --typed: #1b1f3b;
+  --untyped: #8f8670;
+  --card: #ffffff;
+  --card-line: #e5dcca;
+  --border: #e5dcca;
+  --pill: #eae2d2;
+  --pill-on: #ffffff;
+  --pill-on-ink: #1b1f3b;
+  --tab-on: #1b1f3b;
+  --tab-on-ink: #f6f1e7;
+  --brand-sub: #1d3a8a;
+
+  --lesson-bg: transparent;
+  --lesson-line: transparent;
+  --lesson-pad: 0;
+  --chip: #1d3a8a;
+  --cur-bg: #fbe3e6;
+  --cur-ink: #c8102e;
+  --cur-line: #c8102e;
+  --cur-glow: none;
+  --bad: #c8102e;
+  --track: #e5dcca;
+  --fill: #1d3a8a;
+  --speed: #1d3a8a;
+  --acc: #c8102e;
+  --time: #1b1f3b;
+  --next-dot: #c8102e;
+  --finger-ink: #1d3a8a;
+
+  /* Keyboard: case and plate */
+  --persp: 2400px;
+  --tilt: 14deg;
+  --case-radius: 28px;
+  --case-pad: 16px 22px 24px;
+  --case-bg: linear-gradient(180deg, #e4e1da 0%, #cfcbc2 100%);
+  --case-shadow: inset 0 2px 0 #f5f3ee, inset 0 -3px 0 #a9a499, 0 16px 0 #9c978b, 0 50px 60px -24px rgba(40, 36, 28, 0.45);
+  --strip: flex;
+  --plate: #3a3936;
+  --plate-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.55);
+  --plate-radius: 16px;
+  --ground: radial-gradient(closest-side, rgba(23, 33, 70, 0.28), rgba(23, 33, 70, 0));
+
+  /* Keycaps */
+  --k-radius: 11px;
+  --k-radius-in: 8px;
+  --k-drop: rgba(5, 8, 25, 0.55);
+  --k-drop-blur: 14px;
+  --k-inset: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 4px rgba(0, 0, 0, 0.1);
+  --bump: #9e9278;
+  --bump-show: 1;
+  --finger-show: 0;
+
+  --a-t1: #fbf9f4; --a-t2: #ece8df; --a-skirt: #d6d1c6; --a-side: #a8a296; --a-dev: #2a2a2e; --a-lat: #8a857a;
+  --m-t1: #b9b5ac; --m-t2: #a9a59c; --m-skirt: #96928a; --m-side: #6e6a63; --m-dev: #2a2a2e; --m-lat: #4a4740;
+  --d-t1: #5a5a60; --d-t2: #4a4a50; --d-skirt: #3d3d42; --d-side: #232326; --d-dev: #f2f0ea; --d-lat: #c9c6be;
+  /* ` is a dark key in Kagaz, a letter key in Raat. */
+  --g-t1: var(--d-t1); --g-t2: var(--d-t2); --g-skirt: var(--d-skirt); --g-side: var(--d-side); --g-dev: var(--d-dev); --g-lat: var(--d-lat);
+  --n-t1: #ffffff; --n-t2: #fdecee; --n-skirt: #f2c4cb; --n-side: #c8102e; --n-dev: #c8102e; --n-lat: #c8102e;
+  --n-glow: 0 0 0 3px #c8102e, 0 0 26px rgba(200, 16, 46, 0.65);
+  --n-text-glow: none;
 }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --latin: "Space Grotesk";
+
+  --bg: #080c1a;
+  --glow-top: rgba(224, 33, 59, 0.12);
+  --glow-bottom: rgba(91, 140, 255, 0.24);
+  --bar-bg: transparent;
+  --bar-line: transparent;
+  --ink: #e8ecf8;
+  --crimson: #e0213b;
+  --blue: #5b8cff;
+  --muted: #aeb9dd;
+  --typed: #5e6890;
+  --untyped: #c3cae6;
+  --card: #11172f;
+  --card-line: #1f2850;
+  --border: #1f2850;
+  --pill: #11172f;
+  --pill-on: #1a2142;
+  --pill-on-ink: #ffffff;
+  --tab-on: #1a2142;
+  --tab-on-ink: #ffffff;
+  --brand-sub: #7f8ab3;
+
+  --lesson-bg: #0f1530;
+  --lesson-line: #1f2850;
+  --lesson-pad: 30px 36px;
+  --chip: #e0213b;
+  --cur-bg: transparent;
+  --cur-ink: #ffffff;
+  --cur-line: #5b8cff;
+  --cur-glow: 0 0 24px rgba(91, 140, 255, 0.8);
+  --bad: #ff6b7d;
+  --track: #1f2850;
+  --fill: #5b8cff;
+  --speed: #8fb2ff;
+  --acc: #ff6b7d;
+  --time: #e8ecf8;
+  --next-dot: #5b8cff;
+  --finger-ink: #8fb2ff;
+
+  --persp: 2200px;
+  --tilt: 16deg;
+  --case-radius: 26px;
+  --case-pad: 22px;
+  --case-bg: linear-gradient(180deg, #47484d 0%, #2e2f33 100%);
+  --case-shadow: inset 0 2px 0 #616268, 0 14px 0 #18181b, 0 40px 80px -20px rgba(60, 110, 255, 0.16), 0 60px 60px -30px rgba(0, 0, 0, 0.8);
+  --strip: none;
+  --plate: #121214;
+  --plate-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.8);
+  --plate-radius: 14px;
+  --ground: none;
+
+  --k-radius: 10px;
+  --k-radius-in: 7px;
+  --k-drop: rgba(0, 0, 0, 0.7);
+  --k-drop-blur: 12px;
+  --k-inset: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --bump-show: 0;
+  --finger-show: 1;
+
+  --a-t1: #34353a; --a-t2: #2b2c31; --a-skirt: #222327; --a-side: #111114; --a-dev: #e6e4df; --a-lat: #8c8b88;
+  --m-t1: #4a4b50; --m-t2: #3f4045; --m-skirt: #333438; --m-side: #18181b; --m-dev: #c9c7c1; --m-lat: #8c8b88;
+  /* Raat has no dark keys: Enter and Fn are modifiers there. */
+  --d-t1: var(--m-t1); --d-t2: var(--m-t2); --d-skirt: var(--m-skirt); --d-side: var(--m-side); --d-dev: var(--m-dev); --d-lat: var(--m-lat);
+  --g-t1: var(--a-t1); --g-t2: var(--a-t2); --g-skirt: var(--a-skirt); --g-side: var(--a-side); --g-dev: var(--a-dev); --g-lat: var(--a-lat);
+  --n-t1: #3d6dff; --n-t2: #2c55db; --n-skirt: #2145b5; --n-side: #11256b; --n-dev: #ffffff; --n-lat: #dce6ff;
+  --n-glow: 0 2px 14px rgba(91, 140, 255, 0.85);
+  --n-text-glow: 0 0 10px rgba(91, 140, 255, 0.85);
+}
+
+/* ---- page ------------------------------------------------------------------- */
 
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-html, body { margin: 0; }
+html, body { margin: 0; height: 100%; }
 body {
-  background: var(--paper);
+  /* Soft glows fading into the page, as in the GBV screening tool. */
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 115%, var(--glow-bottom), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 12% -8%, var(--glow-top), transparent 70%),
+    var(--bg);
   color: var(--ink);
-  font: 16px/1.55 var(--sans);
-  overflow-x: clip;
+  font: 16px/1.5 var(--latin), "Mukta", system-ui, sans-serif;
 }
-#app { min-height: 100vh; display: flex; flex-direction: column; }
 button, input, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-/* ---- top bar ---------------------------------------------------------- */
+/* One screen: header, the lesson, and the keyboard taking what is left. */
+#app { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
 .bar {
-  display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between;
-  gap: 8px 24px; padding: 20px max(5vw, 16px) 0;
-  max-width: 1240px; width: 100%; margin: 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px 28px; padding: 18px clamp(16px, 4vw, 56px) 6px;
 }
-h1 {
-  margin: 0; font: 400 40px/1.05 var(--serif); letter-spacing: -0.01em;
-}
-h1:focus { outline: none; }
-h1 span { font: 500 15px/1 var(--sans); color: var(--faint); margin-left: 6px; letter-spacing: 0; }
-.tabs { display: flex; gap: 4px; }
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.logo { margin: 0; font: 400 30px/1 "Tiro Devanagari Hindi", serif; color: var(--crimson); }
+.logo:focus { outline: none; }
+.brand-sub { font-size: 13px; font-weight: 500; color: var(--muted); }
+
+.tabs { display: flex; gap: 4px; margin-right: auto; font-size: 15px; font-weight: 500; }
 .tabs button {
-  background: none; border: 0; cursor: pointer; padding: 10px 12px 8px; min-height: 44px;
-  font: 500 18px/1.1 var(--sans); color: var(--faint);
-  border-bottom: 2px solid transparent; display: grid; justify-items: start;
+  position: relative; border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  padding: 8px 12px; min-height: 44px; font-family: var(--latin), "Mukta", sans-serif;
 }
-.tabs small { font-size: 13px; font-weight: 400; }
 .tabs button:hover { color: var(--ink); }
-.tabs button.is-on { color: var(--ink); border-bottom-color: var(--crimson); }
-
-/* ---- paper ------------------------------------------------------------- */
-
-.paper {
-  flex: 1; width: 100%; max-width: 1240px; margin: 0 auto;
-  padding: clamp(20px, 3.5vw, 44px) max(5vw, 16px) clamp(20px, 3vw, 36px);
-}
-.panel { display: grid; gap: 14px; }
-.target {
-  margin: 0; font: 400 clamp(30px, 4.2vw, 48px)/1.4 var(--serif); color: var(--faint);
-}
-.target .ok { color: var(--ink); }
-.target .bad { color: var(--crimson); text-decoration: underline 2px; text-underline-offset: 8px; }
-.target .cursor { box-shadow: inset 2px 0 0 var(--crimson); }
-.target.done { color: var(--ink); }
-
-textarea {
-  display: block; width: 100%; resize: vertical; background: transparent;
-  border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 6px 0 10px;
-  font: 400 clamp(22px, 2.6vw, 30px)/1.6 var(--serif); caret-color: var(--crimson);
-}
-textarea:focus { outline: none; border-bottom-color: var(--ink); }
-textarea::placeholder { color: var(--faint); }
-#write-input { font-size: clamp(24px, 3vw, 34px); min-height: 7.5em; }
-
-.convert { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); column-gap: 40px; }
-.convert label { display: block; color: var(--faint); font-size: 14px; }
-.convert .foot { grid-column: 1 / -1; }
-#convert-input { font: 18px/1.6 ui-monospace, "SF Mono", Menlo, monospace; }
-textarea[readonly] { border-bottom-style: dashed; }
-
-.foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
-.stats { display: flex; gap: clamp(20px, 4vw, 48px); margin: 0; }
-.stats div { display: grid; }
-.stats dt { font-size: 13px; color: var(--faint); order: 2; }
-.stats dd { margin: 0; font: 500 32px/1 var(--sans); font-variant-numeric: tabular-nums; }
-.actions { display: flex; gap: 8px; }
-.actions button { min-height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer; font-weight: 500; }
-.quiet { background: none; border: 1px solid var(--rule); }
-.quiet:hover { border-color: var(--ink); }
-.go { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); }
-.go:hover { background: var(--crimson); border-color: var(--crimson); color: #fff; }
-
-/* ---- desk + keyboard -------------------------------------------------- */
-
-.desk {
-  background: linear-gradient(180deg, var(--desk), var(--desk-deep));
-  color: var(--desk-ink);
-  padding: clamp(20px, 3vw, 32px) max(5vw, 16px) 24px;
-}
-.deck { max-width: 1040px; margin: 0 auto; }
-.switches { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.modes { display: flex; flex-wrap: wrap; gap: 6px; }
-.modes button {
-  min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer;
-  background: transparent; border: 1px solid rgb(255 255 255 / 0.22); color: var(--desk-ink);
-}
-.modes button:hover { border-color: rgb(255 255 255 / 0.6); }
-.modes button.is-on { background: #fff; color: var(--desk-deep); border-color: #fff; font-weight: 500; }
-.digits { display: inline-flex; align-items: center; gap: 8px; color: var(--desk-faint); cursor: pointer; min-height: 44px; }
-.digits input { width: 18px; height: 18px; accent-color: var(--crimson); }
-.hint { margin: 8px 0 16px; color: var(--desk-faint); display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; }
-#mode-hint { color: var(--desk-ink); font-family: var(--serif); font-size: 17px; }
-.kbd { border: 1px solid rgb(255 255 255 / 0.25); border-radius: 5px; padding: 0 6px; font-size: 13px; align-self: center; }
-
-.keyboard {
-  display: grid; gap: 7px; padding: 14px; border-radius: 18px; user-select: none;
-  background: linear-gradient(180deg, #1d2433, #121722);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 24px 40px -18px rgb(0 0 0 / 0.6);
-}
-.kb-row { display: flex; gap: 7px; }
-.kb-key {
-  position: relative; flex: 1 1 0; height: 52px; padding: 0; cursor: pointer;
-  border: 0; border-radius: 9px; color: var(--cap-ink);
-  background: linear-gradient(180deg, var(--cap), var(--cap-low));
-  box-shadow: 0 3px 0 var(--cap-edge), 0 4px 6px rgb(0 0 0 / 0.35), inset 0 1px 0 #fff;
-  transition: transform 0.06s, box-shadow 0.06s;
-}
-.kb-key:active, .kb-key.is-pressed {
-  transform: translateY(3px);
-  box-shadow: 0 0 0 var(--cap-edge), 0 1px 2px rgb(0 0 0 / 0.35), inset 0 1px 0 #fff;
-}
-.cap-key { position: absolute; top: 5px; left: 7px; font: 500 11px/1 var(--sans); color: #6b7385; }
-.cap-main { font: 400 22px/1 var(--serif); }
-.cap-alt { position: absolute; bottom: 5px; right: 7px; font: 400 12px/1 var(--serif); color: #7d8596; }
-.kb-key.is-latin .cap-main { font: 500 17px/1 var(--sans); }
-.kb-key.is-special-key::after {
-  content: ""; position: absolute; top: 6px; right: 7px; width: 6px; height: 6px;
+.tabs button.is-on { color: var(--ink); }
+.tabs button.is-on::after {
+  content: ""; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2.5px;
   border-radius: 50%; background: var(--crimson);
 }
-.kb-special {
-  font: 500 12px/1 var(--sans); color: #4c5466;
-  background: linear-gradient(180deg, var(--cap-low), #cdd2dd);
-}
-.kb-special.is-on { background: linear-gradient(180deg, #ff4d6a, var(--crimson)); color: #fff; box-shadow: 0 3px 0 #8c0d26, inset 0 1px 0 rgb(255 255 255 / 0.4); }
-.kb-space { background: linear-gradient(180deg, var(--cap), var(--cap-low)); }
 
-.note { max-width: 1040px; margin: 20px auto 0; font-size: 13px; color: var(--desk-faint); }
-.note code { color: var(--desk-ink); }
-
-#keyboard.keyboard3d { margin-inline: -2vw; }
-.keyboard3d canvas { display: block; width: 100%; touch-action: manipulation; }
-
-@media (max-width: 720px) {
-  .keyboard { gap: 4px; padding: 6px; border-radius: 12px; }
-  .kb-row { gap: 4px; }
-  .kb-key { height: 46px; border-radius: 6px; box-shadow: 0 2px 0 var(--cap-edge), inset 0 1px 0 #fff; }
-  .cap-key, .cap-alt { display: none; }
-  .cap-main { font-size: 17px; }
-  .kb-key.is-latin .cap-main { font-size: 14px; }
-  .kb-special { font-size: 10px; }
-  .kb-key.is-special-key::after { top: 3px; right: 3px; width: 5px; height: 5px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.modes { display: flex; flex-wrap: wrap; padding: 4px; border-radius: 999px; background: var(--pill); font-size: 13px; font-weight: 600; border: 1px solid var(--bar-line); }
+.modes button {
+  border: 0; padding: 8px 14px; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; min-height: 36px;
 }
-@media (max-width: 520px) {
-  .modes { display: grid; grid-template-columns: repeat(4, auto); width: 100%; gap: 4px; }
-  .modes button { padding: 0 8px; font-size: 14px; }
+.modes button.is-on { background: var(--pill-on); color: var(--pill-on-ink); box-shadow: 0 1px 2px rgba(27, 31, 59, 0.15); }
+.digits { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.digits input { width: 16px; height: 16px; accent-color: var(--crimson); }
+.theme {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--card);
+  color: var(--ink); display: grid; place-items: center; cursor: pointer;
 }
-@media (max-width: 420px) {
-  .cap-main { font-size: 14px; }
-  .kb-special { font-size: 9px; }
-  h1 { font-size: 34px; }
-  .tabs button { font-size: 16px; padding-inline: 8px; }
+.theme:hover { border-color: var(--crimson); }
+.i-moon, :root[data-theme="dark"] .i-sun { display: none; }
+:root[data-theme="dark"] .i-moon { display: block; }
+
+/* ---- practice -------------------------------------------------------------- */
+
+.stage { flex: none; padding: clamp(14px, 2.4vh, 32px) clamp(16px, 4vw, 56px) 0; }
+.practice { display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: flex-end; justify-content: space-between; }
+.lesson {
+  position: relative; flex: 999 1 560px; display: flex; flex-direction: column; gap: clamp(8px, 1.6vh, 18px);
+  padding: var(--lesson-pad); border-radius: 24px; background: var(--lesson-bg); border: 1px solid var(--lesson-line);
+  cursor: text;
+}
+.lesson-head { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.chip { padding: 5px 10px; border-radius: 6px; background: var(--chip); color: #fff; letter-spacing: 0.04em; font-family: "Mukta", sans-serif; text-transform: none; }
+
+.target {
+  margin: 0; font: 400 clamp(30px, min(4.4vw, 6.4vh), 56px)/1.35 "Tiro Devanagari Hindi", serif;
+  letter-spacing: 0.01em; color: var(--untyped);
+}
+.target .ok { color: var(--typed); }
+.target .bad { color: var(--bad); text-decoration: underline wavy var(--bad) 2px; text-underline-offset: 10px; }
+.target .cur {
+  color: var(--cur-ink); background: var(--cur-bg); border-radius: 8px; padding: 0 6px;
+  box-shadow: inset 0 -4px 0 var(--cur-line); text-shadow: var(--cur-glow);
+}
+.target.done .ok { color: var(--ink); }
+
+/* The sentence is the typing surface; this field takes the keystrokes. */
+.type-in {
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; resize: none;
+  border: 0; padding: 0; cursor: text; font-size: 16px;
+}
+.lesson:focus-within { outline: none; }
+
+.progress { display: flex; align-items: center; gap: 14px; }
+.track { flex: 1; height: 6px; border-radius: 6px; background: var(--track); overflow: hidden; }
+.fill { height: 100%; width: 0; background: var(--fill); border-radius: 6px; transition: width 0.2s; }
+#count { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+
+.stats { flex: 1 1 360px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stat { padding: 14px 18px; border-radius: 16px; background: var(--card); box-shadow: 0 1px 0 var(--card-line); border: 1px solid var(--bar-line); }
+:root[data-theme="dark"] .stat { border-color: var(--card-line); }
+.stat-label { font: 14px "Mukta", sans-serif; color: var(--muted); }
+.stat-value { margin-top: 2px; font-size: clamp(24px, 3.4vh, 34px); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat-value small { font-size: 13px; font-weight: 600; color: var(--muted); }
+.speed { color: var(--speed); }
+.acc { color: var(--acc); }
+.acc small { font-size: 18px; color: inherit; }
+.time { color: var(--time); }
+
+.next {
+  grid-column: 1 / -1; justify-self: stretch; display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; border-radius: 999px;
+  background: var(--card); font-size: 14px; color: var(--ink); box-shadow: 0 1px 0 var(--card-line); border: 1px solid var(--bar-line);
+}
+:root[data-theme="dark"] .next { background: #16204a; border-color: transparent; }
+.next-dev {
+  width: 34px; height: 34px; border-radius: 50%; background: var(--next-dot); color: #fff;
+  display: grid; place-items: center; font: 700 18px "Mukta", sans-serif;
+}
+.finger-name { color: var(--finger-ink); }
+
+/* ---- write and convert ----------------------------------------------------- */
+
+.write, .convert { display: grid; gap: 12px; }
+.convert { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); column-gap: 24px; }
+.convert .row { grid-column: 1 / -1; }
+.field label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
+.sheet {
+  display: block; width: 100%; resize: none; padding: 14px 18px; border-radius: 16px;
+  background: var(--card); border: 1px solid var(--border); color: var(--ink);
+  font: 400 clamp(20px, 2.2vw, 26px)/1.5 "Tiro Devanagari Hindi", serif; caret-color: var(--crimson);
+}
+.sheet:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.sheet.mono { font: 17px/1.6 ui-monospace, "SF Mono", Menlo, monospace; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.muted { color: var(--muted); font-size: 14px; }
+.row-actions { display: flex; gap: 8px; }
+.btn {
+  min-height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer; font-weight: 600;
+  background: var(--tab-on); color: var(--tab-on-ink); border: 1px solid var(--tab-on);
+}
+.btn.quiet { background: transparent; color: var(--ink); border-color: var(--border); }
+.btn:hover { border-color: var(--crimson); }
+
+/* ---- keyboard ---------------------------------------------------------------- */
+
+.kb-area {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: clamp(8px, 1.6vh, 20px) clamp(16px, 4vw, 56px) clamp(6px, 1vh, 14px);
+}
+/* --key-h is set by keyboard.ts from the measured space; 66px is the artboard's cap. */
+.kb {
+  --gap: 8px; --key-max: 78px; --key-ratio: 1; --key-h: var(--key-max);
+  flex: 1; min-height: 0; width: 100%; max-width: 1360px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.kb-scaler { flex: none; width: 100%; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; }
+.kb-tilt { width: 100%; perspective: var(--persp); }
+.kb-case {
+  transform: rotateX(var(--tilt)); transform-origin: 50% 100%;
+  border-radius: var(--case-radius); padding: var(--case-pad); background: var(--case-bg); box-shadow: var(--case-shadow);
+}
+.kb-strip { display: var(--strip); align-items: center; justify-content: space-between; padding: 0 6px 14px; }
+.kb-brand { font-size: 11px; font-weight: 700; letter-spacing: 0.3em; color: #6e6a63; }
+.kb-hw { display: flex; align-items: center; gap: 18px; }
+.kb-leds { display: flex; gap: 8px; }
+.led { width: 7px; height: 7px; border-radius: 50%; background: #b3aea3; }
+.led.on { background: #c8102e; box-shadow: 0 0 6px rgba(200, 16, 46, 0.7); }
+.kb-knob {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: repeating-conic-gradient(#8c887f 0 6deg, #6e6a63 6deg 12deg);
+  box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.4), 0 4px 0 #4a4740, 0 6px 10px rgba(0, 0, 0, 0.3);
+}
+.kb-plate {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  border-radius: var(--plate-radius); background: var(--plate); box-shadow: var(--plate-shadow);
+}
+.kb-row { display: flex; gap: var(--gap); }
+.kb-ground { width: 86%; max-width: 1040px; height: 26px; margin-top: 6px; border-radius: 50%; background: var(--ground); }
+
+.key {
+  --t1: var(--a-t1); --t2: var(--a-t2); --skirt: var(--a-skirt); --side: var(--a-side); --dev: var(--a-dev); --lat: var(--a-lat);
+  --depth: 6px; --drop: 10px; --press: 0px; --glow: 0 0 0 0 transparent; --dev-glow: none;
+  position: relative; flex: none; cursor: pointer; border: 0;
+  width: calc((100% - var(--gap) * 14) * var(--w) / 15 + (var(--w) - 1) * var(--gap));
+  height: var(--key-h); padding: 3px 5px 10px; border-radius: var(--k-radius); background: var(--skirt);
+  box-shadow: 0 var(--depth) 0 var(--side), 0 var(--drop) var(--k-drop-blur) var(--k-drop), var(--glow);
+  transform: translateY(var(--press));
+  transition: transform 70ms ease-out, box-shadow 70ms ease-out;
+}
+.k-mod { --t1: var(--m-t1); --t2: var(--m-t2); --skirt: var(--m-skirt); --side: var(--m-side); --dev: var(--m-dev); --lat: var(--m-lat); }
+.k-dark { --t1: var(--d-t1); --t2: var(--d-t2); --skirt: var(--d-skirt); --side: var(--d-side); --dev: var(--d-dev); --lat: var(--d-lat); }
+.k-grave { --t1: var(--g-t1); --t2: var(--g-t2); --skirt: var(--g-skirt); --side: var(--g-side); --dev: var(--g-dev); --lat: var(--g-lat); }
+.key.next, .key.is-on {
+  --t1: var(--n-t1); --t2: var(--n-t2); --skirt: var(--n-skirt); --side: var(--n-side); --dev: var(--n-dev); --lat: var(--n-lat);
+  --glow: var(--n-glow); --dev-glow: var(--n-text-glow);
+}
+/* Pressed, and the next key, sit 4px down on a shorter side. */
+.key.next, .key.down { --depth: 2px; --drop: 4px; --press: 4px; }
+.key.down.next { --press: 5px; --depth: 1px; }
+
+.top {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  width: 100%; height: 100%; padding: 6px 9px; border-radius: var(--k-radius-in);
+  background: linear-gradient(180deg, var(--t1), var(--t2)); box-shadow: var(--k-inset);
+}
+.lat { align-self: flex-end; min-height: 10px; font: 600 10px/1 var(--latin), sans-serif; letter-spacing: 0.04em; color: var(--lat); }
+.dev { font: 600 24px/1 "Mukta", sans-serif; color: var(--dev); text-shadow: var(--dev-glow); white-space: nowrap; }
+.k-label .dev { font: 600 13px/1 var(--latin), sans-serif; }
+.k-space .top { align-items: center; justify-content: center; }
+.k-space .dev { font: 400 22px/1 "Tiro Devanagari Hindi", serif; }
+.bump { position: absolute; left: 50%; bottom: 5px; width: 14px; height: 2px; margin-left: -7px; border-radius: 2px; background: var(--bump); opacity: var(--bump-show); }
+.finger { position: absolute; left: 9px; right: 9px; bottom: 3px; height: 2px; border-radius: 2px; background: var(--fc, transparent); opacity: var(--finger-show); }
+.f-p { --fc: #b5525e; } .f-r { --fc: #b08a4e; } .f-m { --fc: #4e9484; } .f-i { --fc: #5a74b8; } .f-t { --fc: #77767a; }
+
+.shortcuts { margin-left: auto; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
+
+/* ---- smaller screens ------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .shortcuts { display: none; }
+}
+@media (max-width: 900px) {
+  .kb { --gap: 5px; --key-ratio: 1.35; }
+  .kb-plate { gap: 6px; padding: 8px; }
+  .lat { display: none; }
+  .dev { font-size: 18px; }
+  .k-label .dev { font-size: 11px; }
+  .top { padding: 4px 6px; }
+}
+@media (max-width: 600px) {
+  .kb { --gap: 3px; --key-ratio: 2.6; --key-ratio-min: 1.6; --key-max: 64px; }
+  .en, .brand-sub, .lesson-head #lesson-label { display: none; }
+  .tabs { margin-right: 0; }
+  .bar { gap: 8px; padding-block: 8px; }
+  .logo { font-size: 26px; }
+  .bar { display: grid; grid-template-columns: 1fr auto; }
+  .tabs { order: 3; grid-column: 1 / -1; flex-wrap: nowrap; }
+  .tabs button { min-height: 36px; }
+  .tools { display: contents; }
+  .modes { order: 4; grid-column: 1 / -1; justify-content: space-between; }
+  .digits { order: 5; display: none; }
+  .theme { order: 2; width: 40px; height: 40px; }
+  .stage { padding-top: 12px; }
+  .practice { gap: 10px; }
+  .lesson { gap: 8px; }
+  .target { font-size: 26px; }
+  .stat-value { font-size: 20px; }
+  .acc small { font-size: 13px; }
+  .next { font-size: 13px; padding: 4px 12px 4px 4px; }
+  .next-dev { width: 28px; height: 28px; font-size: 15px; }
+  .kb-area { padding-top: 8px; }
+  .kb-ground { display: none; }
+  .kb-case { padding: 8px; border-radius: 16px; }
+  .kb-strip { display: none; }
+  .kb-plate { gap: 4px; padding: 5px; border-radius: 10px; }
+  .key { padding: 2px 2px 6px; border-radius: 6px; }
+  .top { padding: 3px; border-radius: 4px; align-items: center; justify-content: center; }
+  .dev { font-size: 14px; }
+  .k-label .dev { font-size: 8px; }
+  .k-space .dev { font-size: 14px; }
+  .bump, .finger { bottom: 1px; }
+  .tabs button { padding: 8px 12px; font-size: 14px; }
+  .modes button { padding: 6px 10px; }
+  .stats { gap: 8px; }
+  .stat { padding: 10px 12px; }
+  .stat-label { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kb-key { transition: none; }
+  .key, .fill { transition: none; }
 }
