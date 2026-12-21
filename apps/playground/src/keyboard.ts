@@ -127,16 +127,15 @@ export function createKeyboard(root: HTMLElement, handlers: KeyboardHandlers): K
       const char = isChar(def);
       const kind: Kind = char ? (code === "Backquote" ? "grave" : "alpha") : def[3];
       const w = char ? (WIDTHS[code] ?? 1) : def[2];
-      const finger: Finger = char ? def[3] : code === "Space" ? "t" : "n";
 
       const button = document.createElement("button");
       button.type = "button";
-      button.className = `key k-${kind} f-${finger}`;
+      button.className = `key k-${kind}`;
       button.style.setProperty("--w", String(w));
       button.dataset.code = code;
       button.innerHTML = `<span class="top"><span class="lat"></span><span class="dev"></span>${
         BUMPS.has(code) ? '<span class="bump" aria-hidden="true"></span>' : ""
-      }<span class="finger" aria-hidden="true"></span></span>`;
+      }</span>`;
       if (!char) {
         button.classList.add("k-label");
         button.querySelector(".dev")!.textContent = def[1];

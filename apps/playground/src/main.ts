@@ -89,11 +89,8 @@ const SUN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke=
 const MOON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="i-moon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>`;
 
 document.querySelector("#app")!.innerHTML = `
-  <header class="bar">
-    <div class="brand">
-      <h1 class="logo" tabindex="-1">आखर</h1>
-      <span class="brand-sub">Nepali keyboard</span>
-    </div>
+  <h1 class="sr-only">आखर · Nepali keyboard</h1>
+  <header class="toolbar">
     <nav class="tabs" role="tablist" aria-label="Screens">
       <button role="tab" data-tab="practice">अभ्यास<span class="en"> · Practice</span></button>
       <button role="tab" data-tab="write">लेखन<span class="en"> · Write</span></button>
@@ -115,12 +112,15 @@ document.querySelector("#app")!.innerHTML = `
           <span id="lesson-label"></span>
           <span class="shortcuts">Esc restart · Enter next · Ctrl+Space layout</span>
         </div>
-        <p class="target" id="target" aria-hidden="true"></p>
+        <p class="target" id="target"></p>
+        <div class="typed-wrap">
+          <div class="typed" id="typed" aria-hidden="true"></div>
+          <textarea id="practice-input" class="type-in" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Type the sentence above"></textarea>
+        </div>
         <div class="progress">
           <div class="track"><div class="fill" id="fill"></div></div>
           <span id="count"></span>
         </div>
-        <textarea id="practice-input" class="type-in" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Type the practice sentence"></textarea>
       </div>
       <div class="stats">
         <div class="stat"><div class="stat-label">गति<span class="en"> · Speed</span></div><div class="stat-value speed"><span id="wpm">0</span> <small>wpm</small></div></div>
@@ -338,6 +338,7 @@ function renderPractice() {
     frag.append(span);
   }
   targetEl.replaceChildren(frag);
+  renderTyped(typed, target);
   targetEl.classList.toggle("done", done);
 
   $("#lesson-no").textContent = toNe(state.sample + 1);
@@ -347,6 +348,27 @@ function renderPractice() {
   $("#accuracy").textContent = reached ? String(Math.max(0, Math.round(((reached - wrong.size) / reached) * 100))) : "100";
   renderClock();
   renderNext();
+}
+
+/** What has been typed, letter by letter: a letter that does not match the sentence is underlined. */
+const typedEl = $("#typed");
+function renderTyped(typed: string, target: string) {
+  const caret = document.createElement("span");
+  caret.className = "caret";
+  if (!typed) {
+    const hint = document.createElement("span");
+    hint.className = "placeholder";
+    hint.textContent = "यहाँ टाइप गर्नुहोस्…";
+    typedEl.replaceChildren(caret, hint);
+    return;
+  }
+  const letters = [...segmenter.segment(typed)].map(({ segment, index }) => {
+    const span = document.createElement("span");
+    span.textContent = segment;
+    if (!target.startsWith(segment, index)) span.className = "bad";
+    return span;
+  });
+  typedEl.replaceChildren(...letters, caret);
 }
 
 function renderClock() {
