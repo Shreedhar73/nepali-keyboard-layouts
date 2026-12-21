@@ -4,7 +4,6 @@ import {
   applyEdit,
   attach,
   backspaceWidth,
-  convert,
   finalize,
   setValue,
   typeKey,
@@ -32,7 +31,7 @@ const STORAGE_KEY = "nkl-playground";
 const THEME_KEY = "akhar-theme";
 const saved = (() => {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as { mode?: Mode; asciiDigits?: boolean };
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as { mode?: Mode };
   } catch {
     return {};
   }
@@ -40,19 +39,18 @@ const saved = (() => {
 
 const state = {
   mode: (MODES.some((m) => m.id === saved.mode) ? saved.mode : "traditional") as Mode,
-  asciiDigits: saved.asciiDigits ?? false,
-  tab: "practice" as "practice" | "write" | "convert",
+  tab: "practice" as "practice" | "write",
   sample: 0,
   startedAt: 0,
   finishedAt: 0,
 };
 
 const layout = (): LayoutId | null => (state.mode === "english" ? null : state.mode);
-const options = (): TypingOptions => ({ digits: state.asciiDigits ? "ascii" : "devanagari" });
+const options = (): TypingOptions => ({});
 
 function persist() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: state.mode, asciiDigits: state.asciiDigits }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: state.mode }));
   } catch {
     /* storage unavailable: the preference just does not persist */
   }
@@ -94,11 +92,9 @@ document.querySelector("#app")!.innerHTML = `
     <nav class="tabs" role="tablist" aria-label="Screens">
       <button role="tab" data-tab="practice">अभ्यास<span class="en"> · Practice</span></button>
       <button role="tab" data-tab="write">लेखन<span class="en"> · Write</span></button>
-      <button role="tab" data-tab="convert">रूपान्तरण<span class="en"> · Convert</span></button>
     </nav>
     <div class="tools">
       <div class="modes" role="radiogroup" aria-label="Keyboard layout" id="modes"></div>
-      <label class="digits"><input type="checkbox" id="ascii" /> ASCII 0–9</label>
       <button type="button" id="theme" class="theme">${SUN}${MOON}</button>
     </div>
   </header>
@@ -108,25 +104,20 @@ document.querySelector("#app")!.innerHTML = `
     <section class="panel practice" data-panel="practice">
       <div class="lesson" id="lesson">
         <div class="lesson-head">
-          <span class="chip">वाक्य <span id="lesson-no">१</span></span>
-          <span id="lesson-label"></span>
-          <span class="shortcuts">Esc restart · Enter next · Ctrl+Space layout</span>
+          <span class="chip">वाक्य <span id="lesson-no">१</span>/<span id="lesson-of"></span></span>
+          <dl class="stats">
+            <div><dt>गति</dt><dd class="speed"><span id="wpm">0</span> wpm</dd></div>
+            <div><dt>शुद्धता</dt><dd class="acc"><span id="accuracy">100</span>%</dd></div>
+            <div><dt>समय</dt><dd id="time">00:00</dd></div>
+          </dl>
         </div>
         <p class="target" id="target"></p>
         <div class="typed-wrap">
           <div class="typed" id="typed" aria-hidden="true"></div>
           <textarea id="practice-input" class="type-in" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Type the sentence above"></textarea>
         </div>
-        <div class="progress">
-          <div class="track"><div class="fill" id="fill"></div></div>
-          <span id="count"></span>
-        </div>
-      </div>
-      <div class="stats">
-        <div class="stat"><div class="stat-label">गति<span class="en"> · Speed</span></div><div class="stat-value speed"><span id="wpm">0</span> <small>wpm</small></div></div>
-        <div class="stat"><div class="stat-label">शुद्धता<span class="en"> · Accuracy</span></div><div class="stat-value acc"><span id="accuracy">100</span><small>%</small></div></div>
-        <div class="stat"><div class="stat-label">समय<span class="en"> · Time</span></div><div class="stat-value time" id="time">00:00</div></div>
-        <div class="next" id="next" aria-live="polite"><span class="next-dev" id="next-dev"></span><span id="next-text"></span></div>
+        <div class="track"><div class="fill" id="fill"></div></div>
+        <p class="next" id="next" aria-live="polite"><span class="next-dev" id="next-dev"></span><span id="next-text"></span></p>
       </div>
     </section>
 
@@ -138,13 +129,6 @@ document.querySelector("#app")!.innerHTML = `
       </div>
     </section>
 
-    <section class="panel convert" data-panel="convert" hidden>
-      <div class="field"><label for="convert-input">Old Preeti text, as it pastes from a Word file</label>
-        <textarea id="convert-input" class="sheet mono" rows="3" spellcheck="false" placeholder="g]kfn ;'Gb/ b]z xf] ."></textarea></div>
-      <div class="field"><label for="convert-output">Unicode</label>
-        <textarea id="convert-output" class="sheet" rows="3" readonly></textarea></div>
-      <div class="row"><span></span><span class="row-actions"><button type="button" id="copy-converted" class="btn">Copy Unicode</button></span></div>
-    </section>
 
   </main>
 
@@ -156,8 +140,6 @@ document.querySelector("#app")!.innerHTML = `
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const practiceInput = $<HTMLTextAreaElement>("#practice-input");
 const writeInput = $<HTMLTextAreaElement>("#write-input");
-const convertInput = $<HTMLTextAreaElement>("#convert-input");
-const convertOutput = $<HTMLTextAreaElement>("#convert-output");
 let lastField: HTMLTextAreaElement = practiceInput;
 applyTheme(currentTheme());
 
@@ -183,13 +165,6 @@ for (const mode of MODES) {
   button.addEventListener("click", () => setMode(mode.id));
   modesEl.append(button);
 }
-const asciiBox = $<HTMLInputElement>("#ascii");
-asciiBox.checked = state.asciiDigits;
-asciiBox.addEventListener("change", () => {
-  state.asciiDigits = asciiBox.checked;
-  persist();
-  refresh();
-});
 
 function setMode(mode: Mode) {
   state.mode = mode;
@@ -270,7 +245,7 @@ for (const tab of document.querySelectorAll<HTMLButtonElement>("[data-tab]")) {
   tab.addEventListener("click", () => {
     state.tab = tab.dataset.tab as typeof state.tab;
     refresh();
-    ({ practice: practiceInput, write: writeInput, convert: convertInput })[state.tab].focus();
+    (state.tab === "practice" ? practiceInput : writeInput).focus();
   });
 }
 
@@ -342,9 +317,8 @@ function renderPractice() {
   targetEl.classList.toggle("done", done);
 
   $("#lesson-no").textContent = toNe(state.sample + 1);
-  $("#lesson-label").textContent = `Sentence ${state.sample + 1} of ${SAMPLES.length} · ${MODES.find((m) => m.id === state.mode)!.name}`;
+  $("#lesson-of").textContent = toNe(SAMPLES.length);
   $("#fill").style.width = `${Math.round((correct / total) * 100)}%`;
-  $("#count").textContent = `${correct} / ${total} letters`;
   $("#accuracy").textContent = reached ? String(Math.max(0, Math.round(((reached - wrong.size) / reached) * 100))) : "100";
   renderClock();
   renderNext();
@@ -452,13 +426,6 @@ $("#clear").addEventListener("click", () => {
 });
 $("#copy").addEventListener("click", (e) => copy(finalize(writeInput.value), e.currentTarget as HTMLButtonElement));
 
-// ---- converter ---------------------------------------------------------------------------
-
-convertInput.addEventListener("input", () => {
-  convertOutput.value = convert(convertInput.value, "preeti", options());
-});
-$("#copy-converted").addEventListener("click", (e) => copy(convertOutput.value, e.currentTarget as HTMLButtonElement));
-
 async function copy(text: string, button: HTMLButtonElement) {
   const label = button.textContent;
   try {
@@ -486,9 +453,7 @@ function refresh() {
   for (const panel of document.querySelectorAll<HTMLElement>("[data-panel]")) {
     panel.hidden = panel.dataset.panel !== state.tab;
   }
-  // The converter always reads Preeti keys, so show the Preeti legends there.
-  keyboard.render(state.tab === "convert" ? "preeti" : layout(), options());
-  if (state.tab === "convert") convertOutput.value = convert(convertInput.value, "preeti", options());
+  keyboard.render(layout(), options());
   renderPractice();
 }
 
