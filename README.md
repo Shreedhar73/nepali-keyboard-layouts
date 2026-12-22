@@ -1,9 +1,9 @@
 <!-- Generated from packages/nepali-keyboard-layouts/README.md by `npm run readme`. Edit that file instead. -->
 
-# @shreedhar/nepali-keyboard-layouts
+# nepali-keyboard-layouts
 
-[![npm](https://img.shields.io/npm/v/@shreedhar/nepali-keyboard-layouts)](https://www.npmjs.com/package/@shreedhar/nepali-keyboard-layouts)
-[![license](https://img.shields.io/npm/l/@shreedhar/nepali-keyboard-layouts)](LICENSE)
+[![npm](https://img.shields.io/npm/v/nepali-keyboard-layouts)](https://www.npmjs.com/package/nepali-keyboard-layouts)
+[![license](https://img.shields.io/npm/l/nepali-keyboard-layouts)](LICENSE)
 
 Let people type **Nepali** in any `<input>` or `<textarea>` with the keyboard habits they already have: **Preeti**, **Traditional** or **Romanized**. What lands in the field, and in your database, is always normal **Unicode** Nepali.
 
@@ -33,13 +33,13 @@ Let people type **Nepali** in any `<input>` or `<textarea>` with the keyboard ha
 **1. Install**
 
 ```sh
-npm install @shreedhar/nepali-keyboard-layouts
+npm install nepali-keyboard-layouts
 ```
 
 **2. Attach it to a field**
 
 ```ts
-import { attach } from "@shreedhar/nepali-keyboard-layouts";
+import { attach } from "nepali-keyboard-layouts";
 
 attach(document.querySelector("textarea")!, { layout: "preeti" });
 ```
@@ -70,7 +70,7 @@ Romanized maps each key to one fixed letter or sign, so the vowel *a* is never t
 ### Plain JavaScript
 
 ```ts
-import { attach } from "@shreedhar/nepali-keyboard-layouts";
+import { attach } from "nepali-keyboard-layouts";
 
 const input = document.querySelector<HTMLInputElement>("#name")!;
 const detach = attach(input, { layout: "preeti" });
@@ -85,7 +85,7 @@ detach();
 
 ```tsx
 import { useEffect, useRef, useState } from "react";
-import { attach, finalize, type LayoutId } from "@shreedhar/nepali-keyboard-layouts";
+import { attach, finalize, type LayoutId } from "nepali-keyboard-layouts";
 
 export function NepaliInput({ layout }: { layout: LayoutId | null }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -115,7 +115,7 @@ Works the same with React Hook Form, Formik and other libraries that listen to `
 ```vue
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref } from "vue";
-import { attach, type LayoutId } from "@shreedhar/nepali-keyboard-layouts";
+import { attach, type LayoutId } from "nepali-keyboard-layouts";
 
 const props = defineProps<{ layout: LayoutId | null }>();
 const text = ref("");
@@ -137,7 +137,7 @@ onBeforeUnmount(() => detach());
 <textarea id="note"></textarea>
 
 <script type="module">
-  import { attach } from "https://esm.sh/@shreedhar/nepali-keyboard-layouts";
+  import { attach } from "https://esm.sh/nepali-keyboard-layouts";
   attach(document.getElementById("note"), { layout: "preeti" });
 </script>
 ```
@@ -182,7 +182,7 @@ In Preeti the number row types letters (`5` → छ), and digits are on Shift. `
 `attach` cleans up when the field loses focus. If a form can be submitted with Enter while the field still has focus, pass the value through `finalize` before saving:
 
 ```ts
-import { finalize } from "@shreedhar/nepali-keyboard-layouts";
+import { finalize } from "nepali-keyboard-layouts";
 
 form.addEventListener("submit", () => save(finalize(field.value)));
 ```
@@ -194,7 +194,7 @@ form.addEventListener("submit", () => save(finalize(field.value)));
 Text copied out of an old Word file in the Preeti font is plain ASCII. `convert` turns it into Unicode:
 
 ```ts
-import { convert } from "@shreedhar/nepali-keyboard-layouts";
+import { convert } from "nepali-keyboard-layouts";
 
 convert("g]kfn ;'Gb/ b]z xf] .", "preeti"); // "नेपाल सुन्दर देश हो ।"
 ```
@@ -204,7 +204,7 @@ convert("g]kfn ;'Gb/ b]z xf] .", "preeti"); // "नेपाल सुन्द�
 `keyLabel` tells you what a key types in a layout:
 
 ```ts
-import { keyLabel } from "@shreedhar/nepali-keyboard-layouts";
+import { keyLabel } from "nepali-keyboard-layouts";
 
 keyLabel("preeti", "s");       // "क"
 keyLabel("preeti", "l");       // "ि"
@@ -216,7 +216,7 @@ keyLabel("romanized", "k");    // "क"
 If you already have your own key handling, use the engine directly. It never touches the DOM.
 
 ```ts
-import { typeKey, applyEdit, backspaceWidth } from "@shreedhar/nepali-keyboard-layouts";
+import { typeKey, applyEdit, backspaceWidth } from "nepali-keyboard-layouts";
 
 const edit = typeKey("preeti", textBeforeCaret, key); // { deleteBefore, insert } or null
 if (edit) ({ text, caret } = applyEdit(text, caret, edit));

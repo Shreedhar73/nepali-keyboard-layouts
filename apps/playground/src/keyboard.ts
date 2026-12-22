@@ -1,4 +1,4 @@
-import { keyLabel, type LayoutId, type TypingOptions } from "@shreedhar/nepali-keyboard-layouts";
+import { keyLabel, type LayoutId, type TypingOptions } from "nepali-keyboard-layouts";
 
 /**
  * The keyboard from the Kagaz / Raat artboards, built from real buttons.

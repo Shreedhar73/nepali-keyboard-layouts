@@ -6,8 +6,8 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "npm run build -w @shreedhar/nepali-keyboard-layouts && npm run build -w playground",
-    "test": "npm test -w @shreedhar/nepali-keyboard-layouts",
+    "build": "npm run build -w nepali-keyboard-layouts && npm run build -w playground",
+    "test": "npm test -w nepali-keyboard-layouts",
     "typecheck": "npm run typecheck --workspaces",
     "dev": "npm run dev -w playground",
     "readme": "node scripts/sync-readme.mjs"

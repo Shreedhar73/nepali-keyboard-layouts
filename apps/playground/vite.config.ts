@@ -7,7 +7,7 @@ export default defineConfig({
   base: process.env.BASE ?? "/",
   resolve: {
     alias: {
-      "@shreedhar/nepali-keyboard-layouts": fileURLToPath(
+      "nepali-keyboard-layouts": fileURLToPath(
         new URL("../../packages/nepali-keyboard-layouts/src/index.ts", import.meta.url),
       ),
     },

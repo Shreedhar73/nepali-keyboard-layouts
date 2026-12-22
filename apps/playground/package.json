@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@shreedhar/nepali-keyboard-layouts": "*"
+    "nepali-keyboard-layouts": "*"
   },
   "devDependencies": {
     "typescript": "^5.7.2",

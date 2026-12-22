@@ -5,7 +5,7 @@ import {
   typeKey,
   type LayoutId,
   type TypingOptions,
-} from "@shreedhar/nepali-keyboard-layouts";
+} from "nepali-keyboard-layouts";
 
 import { CHAR_KEYS } from "./keyboard.ts";
 

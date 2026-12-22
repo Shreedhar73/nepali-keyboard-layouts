@@ -9,7 +9,7 @@ import {
   typeKey,
   type LayoutId,
   type TypingOptions,
-} from "@shreedhar/nepali-keyboard-layouts";
+} from "nepali-keyboard-layouts";
 
 import { createKeyboard, fingerFor } from "./keyboard.ts";
 import { nextKey, settled } from "./next-key.ts";
