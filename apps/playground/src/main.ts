@@ -394,6 +394,10 @@ window.setInterval(() => {
   if (state.tab === "practice" && state.startedAt && !state.finishedAt) renderClock();
 }, 500);
 
+function looksLikePreeti(typed: string, target: string): boolean {
+  return /ा[ेै]|[ेै]ा|अा/.test(typed) || (typed.includes("ऽ") && !target.includes("ऽ"));
+}
+
 function renderNext() {
   const box = $("#next");
   const dev = $("#next-dev");
@@ -417,6 +421,26 @@ function renderNext() {
   if (!next) {
     dev.textContent = "?";
     text.textContent = "No single key types this letter in this layout";
+    return;
+  }
+  // Preeti keystrokes in another layout leave tell-tale pieces: ा then े for ो
+  // (Preeti builds ो from both), अा for आ, or ऽ where the sentence has a comma.
+  if (state.mode !== "preeti" && looksLikePreeti(typed, target)) {
+    keyboard.setNext(null);
+    dev.textContent = "प्री";
+    text.innerHTML = "";
+    text.append("This looks like Preeti typing. ");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "to-preeti";
+    button.textContent = "Switch to Preeti";
+    button.addEventListener("mousedown", (e) => e.preventDefault());
+    button.addEventListener("click", () => {
+      setMode("preeti");
+      loadSample(state.sample);
+      practiceInput.focus();
+    });
+    text.append(button);
     return;
   }
   if (next.code === "Backspace") {

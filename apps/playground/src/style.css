@@ -262,6 +262,11 @@ button, input, textarea { font: inherit; color: inherit; }
 /* Which key comes next, as a small line under the typing. */
 .next { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; color: var(--muted); }
 .next b { color: var(--ink); }
+.to-preeti {
+  margin-left: 4px; padding: 4px 12px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--crimson); color: #fff; font: 600 13px var(--latin), sans-serif;
+}
+.to-preeti:hover { filter: brightness(1.1); }
 .next-dev {
   width: 26px; height: 26px; border-radius: 50%; background: var(--next-dot); color: #fff;
   display: grid; place-items: center; font: 700 14px "Mukta", sans-serif;
