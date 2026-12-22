@@ -289,14 +289,27 @@ Types: `LayoutId`, `TypingOptions`, `Edit`, `AttachOptions`.
 
 ## How Preeti differs from Traditional
 
-The Traditional Unicode layout shares many key positions with Preeti, but it is **not** Preeti. Preeti typists notice these differences straight away:
+The Traditional Unicode layout shares many key positions with Preeti, but it is **not** Preeti. **Preeti is typed the way a word looks; Traditional is typed the way it sounds.**
+
+Preeti began as a 1993 *font*: each key draws a shape, and the text underneath is plain ASCII (`sdhf]/L`), so it only reads as Nepali where the font is installed. Traditional is a real Unicode keyboard (the "Nepali" layout built into Windows and macOS). With this library both store the same Unicode, so a Preeti typist and a Traditional typist end up saving the identical `कमजोरी`.
+
+| | Preeti | Traditional |
+|---|---|---|
+| ि | before the letter: `ls` → कि | after the letter, in sound order |
+| Reph | after the syllable: `sd{` → कर्म | र, ्, then the letter |
+| ओ, ो, औ | built from parts: `cf]` → ओ, `hf]` → जो | own keys; ा + े does not join |
+| Half letters | own shapes, completed with `f`: `if` → ष | ् plus the letter |
+| Number row | letters: `1` → ज्ञ, `5` → छ, `0` → ण् | digits १–० |
+| Special keys | `m` reshapes the letter before it | none; `,` types ऽ |
+
+Preeti typists notice these differences straight away:
 
 - **Typing order.** Preeti types ि *before* its letter (`ls` → कि) and the reph *after* its syllable (`sd{` → कर्म).
 - **Shift gives half forms.** `S` → क्, `D` → म्, `Z` → श्.
 - **The number row is letters.** `5` → छ, `6` → ट. The digits are on Shift: `!` → १.
 - **`m` is a modifier.** `km` → फ, `em` → झ, `pm` → ऊ, `qm` → क्र.
 - **Vowels are built from parts.** `cf` → आ, `cf]` → ओ, `kf]` → पो.
-- **A half form plus `f` gives the full letter.** `if` → ष, `If` → क्ष, `0f` → ण.
+- **A half form plus `f` gives the full letter.** `if` → ष, `If` → क्ष, `0f` → ण. The `f` is required, before a vowel sign too: कृषि is `s[lif`, not `s[li`. This was checked against the original Preeti font (v1.0, 1993), which draws `i` without the vertical line, and against a corpus of about 23,000 Preeti-typed words, where कृषि appears as `s[lif` and never as `s[li`. `s[li` gives कृष्ि here, exactly the broken shape the font shows.
 
 A per-key mapping such as nepalify's cannot do the ordering rules. This library reads the text before the caret, so it can.
 
