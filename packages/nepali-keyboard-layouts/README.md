@@ -1,5 +1,10 @@
 # @shreedhar/nepali-keyboard-layouts
 
+[![npm](https://img.shields.io/npm/v/@shreedhar/nepali-keyboard-layouts)](https://www.npmjs.com/package/@shreedhar/nepali-keyboard-layouts)
+[![license](https://img.shields.io/npm/l/@shreedhar/nepali-keyboard-layouts)](LICENSE)
+
+**[Try it in the live demo →](https://shreedhar73.github.io/nepali-keyboard-layouts/)** Practice sentences, free writing and an on-screen keyboard for every layout.
+
 Type **Unicode Nepali** with the keystrokes you already know:
 
 | Layout | Who it's for | कि is typed |
@@ -44,6 +49,40 @@ const detach = attach(document.querySelector("textarea")!, {
 
 `attach` handles `beforeinput` and leaves paste, IME composition, autofill and deletion alone. It writes the value through the native setter and fires `input`, so **React-controlled inputs and form libraries see every change**.
 
+### In React
+
+`attach` works on the DOM element, so React state stays in sync through the normal `onChange`:
+
+```tsx
+import { useEffect, useRef, useState } from "react";
+import { attach, finalize, type LayoutId } from "@shreedhar/nepali-keyboard-layouts";
+
+function NepaliInput({ layout, onSave }: { layout: LayoutId | null; onSave: (text: string) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout; // read on every keystroke, so no re-attach on change
+  const [value, setValue] = useState("");
+
+  useEffect(() => attach(ref.current!, { layout: () => layoutRef.current }), []);
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); onSave(finalize(value)); }}>
+      <input ref={ref} value={value} onChange={(e) => setValue(e.target.value)} />
+    </form>
+  );
+}
+```
+
+### Without a bundler
+
+```html
+<textarea id="note"></textarea>
+<script type="module">
+  import { attach } from "https://esm.sh/@shreedhar/nepali-keyboard-layouts";
+  attach(document.getElementById("note"), { layout: "preeti" });
+</script>
+```
+
 ### Pure engine, for your own event handling
 
 ```ts
@@ -65,6 +104,23 @@ convert("g]kfn ;'Gb/ b]z xf] .", "preeti"); // "नेपाल सुन्द�
 ### Keyboard labels
 
 `keyLabel(layout, key)` returns what a key types, for building an on-screen keyboard.
+
+## API
+
+| Export | What it does |
+|---|---|
+| `attach(element, { layout, digits?, finalizeOnBlur? })` | Make an `<input>` or `<textarea>` type Nepali. Returns a function that detaches it. `layout` can be a value or a function read on every keystroke. |
+| `typeKey(layout, beforeCaret, key, options?)` | The edit one keystroke makes: `{ deleteBefore, insert }`, or `null` if the key is not handled. |
+| `applyEdit(text, caret, edit, selectionEnd?)` | Apply an edit to a string. Returns `{ text, caret }`. |
+| `backspaceWidth(beforeCaret)` | How many code units Backspace should remove (a pending ikar goes as one). |
+| `finalize(text)` | Settle a pending Preeti ikar. Call before saving text from your own handler. |
+| `convert(keys, layout, options?)` | Run a string of keystrokes through a layout. With `"preeti"` it converts legacy Preeti text. |
+| `keyLabel(layout, key, options?)` | What a key types, for on-screen keyboards. |
+| `setValue(element, value)` | Set a field's value so React and form libraries notice. |
+| `LAYOUTS`, `ROMANIZED`, `TRADITIONAL`, `PREETI` | The layout ids and raw key maps. |
+| `PENDING_IKAR`, `PREETI_SPECIAL_KEYS` | The pending-ikar marker and the keys Preeti treats specially. |
+
+Types: `LayoutId`, `TypingOptions`, `Edit`, `AttachOptions`.
 
 ## Pending ikar
 
