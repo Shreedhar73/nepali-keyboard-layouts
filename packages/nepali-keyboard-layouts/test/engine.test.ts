@@ -125,23 +125,3 @@ test("preeti: a pending ikar never leaves a stray ZWNJ behind", () => {
   assert.equal(backspaceWidth("कि"), 1);
   assert.equal(backspaceWidth(""), 0);
 });
-
-test("preeti: a vowel sign on a half form completes the letter (the f can be left off)", () => {
-  // ि typed first, then a half-form key and nothing to complete it.
-  assert.equal(convert("s[li", "preeti"), "कृषि");
-  assert.equal(convert("s[lif", "preeti"), "कृषि");
-  assert.equal(convert("Cli", "preeti"), "ऋषि");
-  assert.equal(convert("kfl0", "preeti"), "पाणि");
-  assert.equal(convert("s[li ", "preeti"), "कृषि ");
-  // Other vowel signs on a half form.
-  assert.equal(convert("i'", "preeti"), "षु");
-  assert.equal(convert("if'", "preeti"), "षु");
-  assert.equal(convert("I]qkf6L", "preeti"), "क्षेत्रपाटी");
-  assert.equal(convert("0'", "preeti"), "णु");
-  // A pending ikar settled by finalize on a half form, as on blur.
-  assert.equal(finalize(`कृष्${PENDING_IKAR}`), "कृषि");
-  // A half form with no vowel sign after it stays half (a conjunct).
-  assert.equal(convert("lji0f'", "preeti"), "विष्णु");
-  assert.equal(convert("lji0'", "preeti"), "विष्णु");
-  assert.equal(convert("ljz]if0f", "preeti"), "विशेषण");
-});

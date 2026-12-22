@@ -51,17 +51,6 @@ const SYLLABLE_AT_END = new RegExp(
   `(?:${CONSONANT}${HALANT})*${CONSONANT}(?:${MATRA}|${SIGN})*$`,
 );
 const TRAILING_MARKS = new RegExp(`(?:${MATRA}|${SIGN})*$`);
-const IS_VOWEL_SIGN = new RegExp(`^(?:${MATRA}|${SIGN})$`);
-const HALF_AT_END = new RegExp(`${CONSONANT}${HALANT}$`);
-const HALF_BEFORE_PENDING = new RegExp(`(${CONSONANT})${HALANT}${PENDING_IKAR}`, "g");
-
-/**
- * Preeti types some letters as a half form plus the ा bar (`if` → ष), but
- * typists often leave the bar off before a vowel sign (`s[li` for कृषि,
- * `i'` for षु). A vowel sign never follows a virama in real text, so a vowel
- * sign landing on a half form completes the letter: ष् + ि → षि.
- */
-const halfWidth = (text: string) => (HALF_AT_END.test(text) ? 1 : 0);
 const ASCII_DIGIT = /^[0-9]$/;
 
 /** Preeti builds vowels from parts; each pair collapses into one character. */
@@ -126,9 +115,7 @@ function preetiKey(before: string, key: string, options: TypingOptions): Edit | 
   if (mapped === undefined) {
     // A key that can't take the ikar (space, Enter, …) settles it as plain ि,
     // so no invisible ZWNJ is ever left behind in the text.
-    if (!pending) return null;
-    const body = before.slice(0, -PENDING_IKAR.length);
-    return { deleteBefore: PENDING_IKAR.length + halfWidth(body), insert: IKAR + key };
+    return pending ? { deleteBefore: PENDING_IKAR.length, insert: IKAR + key } : null;
   }
   const out = mapped;
 
@@ -148,7 +135,7 @@ function preetiKey(before: string, key: string, options: TypingOptions): Edit | 
       };
     }
     // Anything else (a vowel sign, punctuation) settles the ikar first.
-    return { deleteBefore: PENDING_IKAR.length + halfWidth(body), insert: IKAR + out };
+    return { deleteBefore: PENDING_IKAR.length, insert: IKAR + out };
   }
 
   const last = before.slice(-1);
@@ -164,9 +151,6 @@ function preetiKey(before: string, key: string, options: TypingOptions): Edit | 
 
   // Half form + ा is the full letter: ष् + ा → ष, क्ष् + ा → क्ष.
   if (out === "ा" && last === HALANT) return { deleteBefore: 1, insert: "" };
-
-  // Any other vowel sign on a half form completes the letter: ष् + ु → षु.
-  if (IS_VOWEL_SIGN.test(out) && halfWidth(before)) return { deleteBefore: 1, insert: out };
 
   const composed = COMPOSE[last + out];
   if (composed) return { deleteBefore: 1, insert: composed };
@@ -240,7 +224,7 @@ export function backspaceWidth(beforeCaret: string): number {
 
 /** Turn any unresolved pending ikar into a plain ि. */
 export function finalize(text: string): string {
-  return text.replace(HALF_BEFORE_PENDING, `$1${IKAR}`).split(PENDING_IKAR).join(IKAR);
+  return text.split(PENDING_IKAR).join(IKAR);
 }
 
 /**
