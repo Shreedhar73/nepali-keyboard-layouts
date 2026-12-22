@@ -250,6 +250,10 @@ In Preeti you type ि *before* its letter. After `l`, the ि waits for the nex
 - Backspace removes it in one go.
 - Leaving the field settles it; `finalize(text)` does the same for text you save yourself.
 
+### My users have a Nepali keyboard layout selected in Windows or macOS
+
+That is fine. `attach` reads the physical key (`KeyboardEvent.code`), not the character the system layout produced, so `S` is क in Preeti whether Windows is set to English, Nepali Traditional or anything else. Turn it off with `physicalKeys: false`. Mobile on-screen keyboards report no physical key, so there the typed character is used as before. If you handle keys yourself, use `keyFromEvent(event)` in `keydown` the same way.
+
 ### Which browsers?
 
 Any browser with `beforeinput`: current Chrome, Edge, Safari and Firefox.
@@ -268,6 +272,8 @@ Any browser with `beforeinput`: current Chrome, Edge, Safari and Firefox.
 | `convert(keys, layout, options?)` | Run a string of keystrokes through a layout. With `"preeti"` it converts legacy Preeti text. |
 | `keyLabel(layout, key, options?)` | What a key types, for on-screen keyboards. |
 | `setValue(element, value)` | Set a field's value so React and form libraries notice. |
+| `keyFromEvent(event)` | The US-QWERTY character for the physical key pressed, whatever the system layout; `null` for shortcuts, IME and mobile keys. Use it in your own `keydown` handler. |
+| `keyFromCode(code, shift, capsLock?)` | The same from a `KeyboardEvent.code` such as `"KeyS"`. |
 | `LAYOUTS` | `["romanized", "traditional", "preeti"]` |
 | `ROMANIZED`, `TRADITIONAL`, `PREETI` | The raw key maps. |
 | `PENDING_IKAR`, `PREETI_SPECIAL_KEYS` | The pending-ikar marker and the keys Preeti treats specially. |
@@ -279,8 +285,9 @@ Any browser with `beforeinput`: current Chrome, Edge, Safari and Firefox.
 | `layout` | `LayoutId \| null \| () => LayoutId \| null` | required | The layout. A function is read on every keystroke. `null` means English. |
 | `digits` | `"devanagari" \| "ascii"` | `"devanagari"` | `"ascii"` types 0–9 instead of ०–९. |
 | `finalizeOnBlur` | `boolean` | `true` | Settle a pending ikar when the field loses focus. |
+| `physicalKeys` | `boolean` | `true` | Read the physical key, so the system keyboard layout does not matter. |
 
-Types: `LayoutId`, `TypingOptions`, `Edit`, `AttachOptions`.
+Types: `LayoutId`, `TypingOptions`, `Edit`, `AttachOptions`, `PhysicalKeyEvent`.
 
 ---
 
