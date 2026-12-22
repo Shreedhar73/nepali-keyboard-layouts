@@ -293,7 +293,7 @@ The Traditional Unicode layout shares many key positions with Preeti, but it is 
 - **The number row is letters.** `5` → छ, `6` → ट. The digits are on Shift: `!` → १.
 - **`m` is a modifier.** `km` → फ, `em` → झ, `pm` → ऊ, `qm` → क्र.
 - **Vowels are built from parts.** `cf` → आ, `cf]` → ओ, `kf]` → पो.
-- **A half form plus `f` gives the full letter.** `if` → ष, `If` → क्ष, `0f` → ण.
+- **A half form plus `f` gives the full letter.** `if` → ष, `If` → क्ष, `0f` → ण. Before a vowel sign the `f` can be left off, as many typists do: `s[li` and `s[lif` both give कृषि, `i'` gives षु.
 
 A per-key mapping such as nepalify's cannot do the ordering rules. This library reads the text before the caret, so it can.
 
