@@ -6,7 +6,7 @@ Type Unicode Nepali with Romanized, Traditional or real Preeti keystrokes.
 
 This repo holds:
 
-- **[`@shreedhar/nepali-keyboard-layouts`](packages/nepali-keyboard-layouts)**: the library. Install, usage, React example and API are in [its README](packages/nepali-keyboard-layouts/README.md).
+- **[`@shreedhar/nepali-keyboard-layouts`](packages/nepali-keyboard-layouts)**: the library. Quick start, which layout to pick, React / Vue / plain HTML examples, recipes, FAQ and API are in [its README](packages/nepali-keyboard-layouts/README.md).
 - **[Playground](apps/playground)**: the demo site. Practice sentences with speed and accuracy, free writing, an on-screen keyboard that shows the next key and finger, and light and dark themes. Every push to `main` deploys it to GitHub Pages.
 
 ```sh
