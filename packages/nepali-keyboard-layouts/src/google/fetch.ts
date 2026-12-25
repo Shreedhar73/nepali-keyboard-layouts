@@ -3,7 +3,7 @@
  *
  * This is the public address Google's own demo page uses. It needs no key, but
  * it is undocumented, so it can change or stop at any time. Every word asked
- * about is sent to Google: playground only, never for private text.
+ * about is sent to Google: do not use it for private text.
  */
 const cache = new Map<string, string[]>();
 

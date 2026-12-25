@@ -7,6 +7,10 @@ export default defineConfig({
   base: process.env.BASE ?? "/",
   resolve: {
     alias: {
+      // First match wins, so the longer name comes first.
+      "nepali-keyboard-layouts/google": fileURLToPath(
+        new URL("../../packages/nepali-keyboard-layouts/src/google/index.ts", import.meta.url),
+      ),
       "nepali-keyboard-layouts": fileURLToPath(
         new URL("../../packages/nepali-keyboard-layouts/src/index.ts", import.meta.url),
       ),

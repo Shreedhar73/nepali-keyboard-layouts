@@ -31,7 +31,7 @@ export function createSuggestionStyle(panel: HTMLElement): void {
   const page = document.documentElement;
 
   panel.innerHTML = `
-    <ul class="suggestions preview" aria-hidden="true"><li aria-selected="true">कृषि</li><li aria-selected="false">कृषी</li></ul>
+    <ul class="nkl-suggestions preview" aria-hidden="true"><li aria-selected="true">कृषि</li><li aria-selected="false">कृषी</li></ul>
     ${COLOURS.map((c) => `<label>${c.label}<input type="color" data-name="${c.name}"></label>`).join("")}
     <label>Text size<input type="range" min="14" max="32" data-name="${SIZE}"></label>
     <button type="button" class="btn quiet">Reset</button>`;

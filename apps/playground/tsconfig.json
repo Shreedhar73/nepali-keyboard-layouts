@@ -11,6 +11,7 @@
     "verbatimModuleSyntax": true,
     "types": ["vite/client", "node"],
     "paths": {
+      "nepali-keyboard-layouts/google": ["../../packages/nepali-keyboard-layouts/src/google/index.ts"],
       "nepali-keyboard-layouts": ["../../packages/nepali-keyboard-layouts/src/index.ts"]
     }
   },

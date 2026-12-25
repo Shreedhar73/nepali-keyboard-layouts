@@ -18,7 +18,7 @@ const repo = `
 | Folder | What it is |
 |---|---|
 | [\`${PKG}\`](${PKG}) | The npm package. |
-| [\`apps/playground\`](apps/playground) | The [live demo](https://shreedhar73.github.io/nepali-keyboard-layouts/). Every push to \`main\` deploys it to GitHub Pages. Its उच्चारण tab sends the words typed there to Google Input Tools for suggestions; the library itself never uses the network. |
+| [\`apps/playground\`](apps/playground) | The [live demo](https://shreedhar73.github.io/nepali-keyboard-layouts/). Every push to \`main\` deploys it to GitHub Pages. Its उच्चारण tab sends the words typed there to Google for suggestions. |
 
 \`\`\`sh
 npm install

@@ -10,8 +10,8 @@ import {
   type LayoutId,
   type TypingOptions,
 } from "nepali-keyboard-layouts";
+import { attachSuggestions } from "nepali-keyboard-layouts/google";
 
-import { createBySound } from "./by-sound.ts";
 import { createKeyboard, fingerFor } from "./keyboard.ts";
 import { nextKey, settled } from "./next-key.ts";
 import { SAMPLES } from "./samples.ts";
@@ -137,10 +137,7 @@ document.querySelector("#app")!.innerHTML = `
     </section>
 
     <section class="panel write" data-panel="sound" hidden>
-      <div class="sound-wrap">
-        <textarea id="sound-input" class="sheet" rows="4" placeholder="namaste → नमस्ते" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Type Nepali by sound" aria-describedby="sound-note" aria-autocomplete="list" aria-controls="sound-list" aria-expanded="false"></textarea>
-        <ul id="sound-list" class="suggestions" role="listbox" aria-label="Suggestions" hidden></ul>
-      </div>
+      <textarea id="sound-input" class="sheet" rows="4" placeholder="namaste → नमस्ते" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Type Nepali by sound" aria-describedby="sound-note"></textarea>
       <div class="row">
         <span class="muted" id="sound-note">Type Nepali in English letters, then press <b>Space</b>. Words you type here are sent to Google for suggestions, so do not enter private information.</span>
         <span class="row-actions"><details class="style-box" id="style-box"><summary class="btn quiet">Style</summary><div class="style-panel" id="style-panel" role="group" aria-label="Suggestion list style"></div></details><button type="button" id="sound-clear" class="btn quiet">Clear</button><button type="button" id="sound-copy" class="btn">Copy text</button></span>
@@ -193,7 +190,7 @@ function setMode(mode: Mode) {
 
 // ---- type by sound ------------------------------------------------------------------
 
-const bySound = createBySound(soundInput, $("#sound-list"), {
+const bySound = attachSuggestions(soundInput, {
   onError(failed) {
     $("#sound-error").textContent = failed ? "Could not get suggestions from Google. Words stay as you typed them." : "";
   },

@@ -295,16 +295,15 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---- type by sound: the list opens under the word, over the keyboard ---- */
 
 .no-layouts .modes, .no-layouts .modes-label { display: none; }
-.sound-wrap { position: relative; z-index: 2; }
-.suggestions {
-  position: absolute; margin: 0; padding: 6px; list-style: none; min-width: 140px; max-width: 100%;
+.nkl-suggestions {
+  padding: 6px; min-width: 140px;
   border-radius: 14px; background: var(--suggest-bg, var(--card)); border: 1px solid var(--border); color: var(--suggest-ink, var(--ink));
   box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.4);
   font: 400 var(--suggest-size, 20px)/1.4 "Tiro Devanagari Hindi", serif;
 }
-.suggestions li { padding: 6px 12px; border-radius: 9px; cursor: pointer; overflow-wrap: anywhere; }
-.suggestions li:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-.suggestions li[aria-selected="true"] { background: var(--suggest-on-bg, var(--cur-bg)); color: var(--suggest-on-ink, var(--cur-ink)); }
+.nkl-suggestions li { padding: 6px 12px; border-radius: 9px; cursor: pointer; overflow-wrap: anywhere; }
+.nkl-suggestions li:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.nkl-suggestions li[aria-selected="true"] { background: var(--suggest-on-bg, var(--cur-bg)); color: var(--suggest-on-ink, var(--cur-ink)); }
 /* The style panel opens over the keyboard; its preview is the same list. */
 .style-box { position: relative; }
 .style-box summary { display: flex; align-items: center; list-style: none; }
@@ -321,7 +320,7 @@ button, input, textarea { font: inherit; color: inherit; }
 @media (max-width: 600px), (max-height: 780px) {
   .style-panel { position: fixed; top: auto; right: 12px; bottom: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; }
 }
-.suggestions.preview { position: static; box-shadow: none; }
+.nkl-suggestions.preview { position: static; box-shadow: none; }
 .row > .muted { flex: 1 1 260px; }
 .sound-error { margin: 0; font-size: 14px; color: var(--bad); }
 .sound-error:empty { display: none; }

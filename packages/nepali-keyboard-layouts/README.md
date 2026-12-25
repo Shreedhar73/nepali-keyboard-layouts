@@ -7,9 +7,10 @@ Let people type **Nepali** in any `<input>` or `<textarea>` with the keyboard ha
 
 **[Try it in the live demo →](https://shreedhar73.github.io/nepali-keyboard-layouts/)**
 
-- No dependencies, about 14 KB (4 KB gzipped), ESM and CommonJS, TypeScript types included.
+- No dependencies and no network requests, about 14 KB (4 KB gzipped), ESM and CommonJS, TypeScript types included.
 - Works with plain HTML, React, Vue, Svelte, Angular and form libraries.
 - Real Preeti behaviour: ि before its letter, reph after the syllable, half forms on Shift.
+- Optional, as a separate import: [type by sound with Google suggestions](#type-by-sound-with-google-suggestions).
 
 ---
 
@@ -18,7 +19,7 @@ Let people type **Nepali** in any `<input>` or `<textarea>` with the keyboard ha
 1. [Quick start](#quick-start)
 2. [Which layout should I use?](#which-layout-should-i-use)
 3. [Examples](#examples): plain JavaScript, React, Vue, plain HTML
-4. [Recipes](#recipes): switch layout, English mode, ASCII digits, save text, convert old Preeti text, on-screen keyboard
+4. [Recipes](#recipes): switch layout, English mode, ASCII digits, save text, convert old Preeti text, on-screen keyboard, type by sound with Google
 5. [FAQ and troubleshooting](#faq-and-troubleshooting)
 6. [API reference](#api-reference)
 7. [How Preeti differs from Traditional](#how-preeti-differs-from-traditional)
@@ -222,6 +223,50 @@ if (edit) ({ text, caret } = applyEdit(text, caret, edit));
 const width = backspaceWidth(textBeforeCaret);
 ```
 
+### Type by sound with Google suggestions
+
+For people who know no Nepali layout: they type `krishi`, see a list, and Space puts in कृषि.
+
+> **Every word typed is sent to Google.** Do not use this on fields that can hold names, addresses, health details or anything else private, and tell your users. It is a separate import, so the rest of this library never uses the network.
+
+```ts
+import { attachSuggestions } from "nepali-keyboard-layouts/google";
+
+const suggestions = attachSuggestions(document.querySelector("textarea")!);
+
+// later, to turn it off:
+suggestions.detach();
+```
+
+Use it **instead of** `attach` on a field, or switch between them: return `null` from `layout` while `enabled` returns `true`.
+
+| Key | What it does |
+|---|---|
+| Space or punctuation | Take the highlighted word |
+| Enter | Take it without a space |
+| ↑ ↓ or a click | Choose another word |
+| Esc | Keep the English letters |
+
+A `.` after a Nepali word becomes `।`. Pasted text is never sent, and password fields are left alone. When Google cannot be reached, the text stays as typed.
+
+No API key is needed, because this is the address Google's own demo page uses. It is also undocumented: Google may change, limit or stop it without notice, so do not depend on it for anything critical. If your site sends a Content Security Policy, allow `https://inputtools.google.com` in `connect-src`.
+
+**Options:** `enabled` (boolean or function, read on every keystroke), `onError(failed)`, and `container` (where the list is added; by default the dialog around the field, else `<body>`).
+
+**Colours and size** are CSS variables. For anything else, write rules for `.nkl-suggestions`; yours always win.
+
+```css
+:root {
+  --suggest-ink: #1b1f3b;     /* text */
+  --suggest-bg: #ffffff;      /* background */
+  --suggest-on-ink: #ffffff;  /* selected text */
+  --suggest-on-bg: #1d3a8a;   /* selected background */
+  --suggest-size: 20px;
+}
+```
+
+In React: `useEffect(() => { const s = attachSuggestions(ref.current!); return s.detach; }, []);`
+
 ---
 
 ## FAQ and troubleshooting
@@ -288,6 +333,15 @@ Any browser with `beforeinput`: current Chrome, Edge, Safari and Firefox.
 | `physicalKeys` | `boolean` | `true` | Read the physical key, so the system keyboard layout does not matter. |
 
 Types: `LayoutId`, `TypingOptions`, `Edit`, `AttachOptions`, `PhysicalKeyEvent`.
+
+**`nepali-keyboard-layouts/google`** (sends typed words to Google)
+
+| Export | What it does |
+|---|---|
+| `attachSuggestions(element, options?)` | Suggest Nepali words for English letters. Returns `{ type(text), update(), detach() }`; `type` is for on-screen keyboards. |
+| `fetchSuggestions(word, signal?)` | Just the words, best first: `await fetchSuggestions("krishi")` → `["कृषि", …]`. Throws when Google cannot be reached. |
+
+Types: `SuggestionOptions`, `Suggestions`.
 
 ---
 
