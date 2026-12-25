@@ -1,6 +1,6 @@
 {
   "name": "nepali-keyboard-layouts",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Type Unicode Nepali with Romanized, Traditional or real Preeti keystrokes (ikar before the letter, reph after, half forms on Shift). Pure engine plus a DOM helper that works with React-controlled inputs.",
   "keywords": [
     "nepali",

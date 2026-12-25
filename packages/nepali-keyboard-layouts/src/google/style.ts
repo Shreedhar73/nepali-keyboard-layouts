@@ -21,7 +21,14 @@ const styled = new WeakSet<Document>();
 export function addDefaultStyle(doc: Document): void {
   if (styled.has(doc)) return;
   styled.add(doc);
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(CSS);
-  doc.adoptedStyleSheets = [sheet, ...doc.adoptedStyleSheets];
+  if (doc.adoptedStyleSheets) {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(CSS);
+    doc.adoptedStyleSheets = [sheet, ...doc.adoptedStyleSheets];
+    return;
+  }
+  // Safari before 16.4, and jsdom.
+  const style = doc.createElement("style");
+  style.textContent = CSS;
+  doc.head.prepend(style);
 }
