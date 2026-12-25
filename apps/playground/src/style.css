@@ -292,6 +292,40 @@ button, input, textarea { font: inherit; color: inherit; }
 .btn.quiet { background: transparent; color: var(--ink); border-color: var(--border); }
 .btn:hover { border-color: var(--crimson); }
 
+/* ---- type by sound: the list opens under the word, over the keyboard ---- */
+
+.no-layouts .modes, .no-layouts .modes-label { display: none; }
+.sound-wrap { position: relative; z-index: 2; }
+.suggestions {
+  position: absolute; margin: 0; padding: 6px; list-style: none; min-width: 140px; max-width: 100%;
+  border-radius: 14px; background: var(--suggest-bg, var(--card)); border: 1px solid var(--border); color: var(--suggest-ink, var(--ink));
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.4);
+  font: 400 var(--suggest-size, 20px)/1.4 "Tiro Devanagari Hindi", serif;
+}
+.suggestions li { padding: 6px 12px; border-radius: 9px; cursor: pointer; overflow-wrap: anywhere; }
+.suggestions li:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.suggestions li[aria-selected="true"] { background: var(--suggest-on-bg, var(--cur-bg)); color: var(--suggest-on-ink, var(--cur-ink)); }
+/* The style panel opens over the keyboard; its preview is the same list. */
+.style-box { position: relative; }
+.style-box summary { display: flex; align-items: center; list-style: none; }
+.style-box summary::-webkit-details-marker { display: none; }
+.style-panel {
+  position: absolute; z-index: 3; top: calc(100% + 8px); right: 0; width: 260px; padding: 14px;
+  display: grid; gap: 8px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border);
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.4); font-size: 14px;
+}
+.style-panel label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.style-panel input[type="color"] { width: 48px; height: 32px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: transparent; cursor: pointer; }
+.style-panel input[type="range"] { width: 120px; accent-color: var(--blue); }
+/* No room below the button: pin the panel to the screen instead. */
+@media (max-width: 600px), (max-height: 780px) {
+  .style-panel { position: fixed; top: auto; right: 12px; bottom: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+}
+.suggestions.preview { position: static; box-shadow: none; }
+.row > .muted { flex: 1 1 260px; }
+.sound-error { margin: 0; font-size: 14px; color: var(--bad); }
+.sound-error:empty { display: none; }
+
 /* ---- keyboard ---------------------------------------------------------------- */
 
 .kb-area {

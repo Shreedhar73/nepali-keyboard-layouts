@@ -330,7 +330,7 @@ A per-key mapping such as nepalify's cannot do the ordering rules. This library 
 | Folder | What it is |
 |---|---|
 | [`packages/nepali-keyboard-layouts`](packages/nepali-keyboard-layouts) | The npm package. |
-| [`apps/playground`](apps/playground) | The [live demo](https://shreedhar73.github.io/nepali-keyboard-layouts/). Every push to `main` deploys it to GitHub Pages. |
+| [`apps/playground`](apps/playground) | The [live demo](https://shreedhar73.github.io/nepali-keyboard-layouts/). Every push to `main` deploys it to GitHub Pages. Its उच्चारण tab sends the words typed there to Google Input Tools for suggestions; the library itself never uses the network. |
 
 ```sh
 npm install

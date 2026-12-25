@@ -11,9 +11,11 @@ import {
   type TypingOptions,
 } from "nepali-keyboard-layouts";
 
+import { createBySound } from "./by-sound.ts";
 import { createKeyboard, fingerFor } from "./keyboard.ts";
 import { nextKey, settled } from "./next-key.ts";
 import { SAMPLES } from "./samples.ts";
+import { createSuggestionStyle } from "./suggestion-style.ts";
 
 type Mode = LayoutId | "english";
 type Theme = "light" | "dark";
@@ -39,13 +41,14 @@ const saved = (() => {
 
 const state = {
   mode: (MODES.some((m) => m.id === saved.mode) ? saved.mode : "traditional") as Mode,
-  tab: "practice" as "practice" | "write",
+  tab: "practice" as "practice" | "write" | "sound",
   sample: 0,
   startedAt: 0,
   finishedAt: 0,
 };
 
-const layout = (): LayoutId | null => (state.mode === "english" ? null : state.mode);
+/** The by-sound tab types English letters, whichever layout is picked. */
+const layout = (): LayoutId | null => (state.tab === "sound" || state.mode === "english" ? null : state.mode);
 const options = (): TypingOptions => ({});
 
 function persist() {
@@ -92,6 +95,7 @@ document.querySelector("#app")!.innerHTML = `
     <nav class="tabs" role="tablist" aria-label="Screens">
       <button role="tab" data-tab="practice">अभ्यास</button>
       <button role="tab" data-tab="write">लेखन</button>
+      <button role="tab" data-tab="sound">उच्चारण</button>
     </nav>
     <div class="tools">
       <span class="modes-label" id="modes-label">किबोर्ड</span>
@@ -132,7 +136,17 @@ document.querySelector("#app")!.innerHTML = `
       </div>
     </section>
 
-
+    <section class="panel write" data-panel="sound" hidden>
+      <div class="sound-wrap">
+        <textarea id="sound-input" class="sheet" rows="4" placeholder="namaste → नमस्ते" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Type Nepali by sound" aria-describedby="sound-note" aria-autocomplete="list" aria-controls="sound-list" aria-expanded="false"></textarea>
+        <ul id="sound-list" class="suggestions" role="listbox" aria-label="Suggestions" hidden></ul>
+      </div>
+      <div class="row">
+        <span class="muted" id="sound-note">Type Nepali in English letters, then press <b>Space</b>. Words you type here are sent to Google for suggestions, so do not enter private information.</span>
+        <span class="row-actions"><details class="style-box" id="style-box"><summary class="btn quiet">Style</summary><div class="style-panel" id="style-panel" role="group" aria-label="Suggestion list style"></div></details><button type="button" id="sound-clear" class="btn quiet">Clear</button><button type="button" id="sound-copy" class="btn">Copy text</button></span>
+      </div>
+      <p class="sound-error" id="sound-error" role="status"></p>
+    </section>
   </main>
 
   <section class="kb-area" aria-label="Keyboard">
@@ -143,6 +157,8 @@ document.querySelector("#app")!.innerHTML = `
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const practiceInput = $<HTMLTextAreaElement>("#practice-input");
 const writeInput = $<HTMLTextAreaElement>("#write-input");
+const soundInput = $<HTMLTextAreaElement>("#sound-input");
+const FIELDS = { practice: practiceInput, write: writeInput, sound: soundInput };
 let lastField: HTMLTextAreaElement = practiceInput;
 applyTheme(currentTheme());
 
@@ -175,11 +191,41 @@ function setMode(mode: Mode) {
   refresh();
 }
 
+// ---- type by sound ------------------------------------------------------------------
+
+const bySound = createBySound(soundInput, $("#sound-list"), {
+  onError(failed) {
+    $("#sound-error").textContent = failed ? "Could not get suggestions from Google. Words stay as you typed them." : "";
+  },
+});
+soundInput.addEventListener("focus", () => (lastField = soundInput));
+$("#sound-clear").addEventListener("click", () => {
+  setValue(soundInput, "");
+  soundInput.focus();
+});
+$("#sound-copy").addEventListener("click", (e) => copy(soundInput.value, e.currentTarget as HTMLButtonElement));
+
+const styleBox = $<HTMLDetailsElement>("#style-box");
+createSuggestionStyle($("#style-panel"));
+document.addEventListener("click", (e) => {
+  if (!styleBox.contains(e.target as Node)) styleBox.open = false;
+});
+styleBox.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  styleBox.open = false;
+  styleBox.querySelector("summary")!.focus();
+});
+
 // ---- keyboard ---------------------------------------------------------------------
 
 const keyboard = createKeyboard($("#keyboard"), {
   onKey(key) {
     const field = lastField;
+    if (field === soundInput) {
+      bySound.type(key);
+      field.focus();
+      return;
+    }
     const start = field.selectionStart;
     const end = field.selectionEnd;
     const current = layout();
@@ -198,6 +244,7 @@ const keyboard = createKeyboard($("#keyboard"), {
     const next = applyEdit(field.value, start, { deleteBefore: width, insert: "" }, end);
     setValue(field, next.text);
     field.setSelectionRange(next.caret, next.caret);
+    if (field === soundInput) bySound.update();
     field.focus();
   },
 });
@@ -210,6 +257,7 @@ for (const field of [practiceInput, writeInput]) {
 window.addEventListener("keydown", (e) => {
   if (e.ctrlKey && e.code === "Space") {
     e.preventDefault();
+    if (state.tab === "sound") return;
     const i = MODES.findIndex((m) => m.id === state.mode);
     setMode(MODES[(i + 1) % MODES.length].id);
     return;
@@ -248,7 +296,8 @@ for (const tab of document.querySelectorAll<HTMLButtonElement>("[data-tab]")) {
   tab.addEventListener("click", () => {
     state.tab = tab.dataset.tab as typeof state.tab;
     refresh();
-    (state.tab === "practice" ? practiceInput : writeInput).focus();
+    lastField = FIELDS[state.tab];
+    lastField.focus();
   });
 }
 
@@ -509,6 +558,7 @@ function refresh() {
   for (const panel of document.querySelectorAll<HTMLElement>("[data-panel]")) {
     panel.hidden = panel.dataset.panel !== state.tab;
   }
+  $(".tools").classList.toggle("no-layouts", state.tab === "sound");
   keyboard.render(layout(), options());
   renderPractice();
 }
